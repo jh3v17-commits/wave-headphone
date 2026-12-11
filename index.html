@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAVE — YOUR SOUND. YOUR WORLD.</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/hero.jpg" media="(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)">
+<link rel="preload" as="image" href="img/hero-poster.jpg" media="(min-width:768px)">
+<!-- Pretendard: 페이지에 실제로 쓰인 글자 조각만 내려받는 '부분 글꼴' 버전 (전체 글꼴 대비 훨씬 가벼움) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&display=swap">
+<style>
+/* ===== 기준: PSD 1920px 폭. 1u = 1920 기준 1px (화면에 맞춰 비율 축소) ===== */
+:root{
+  /* --sbw: 윈도우처럼 스크롤바가 화면 폭을 차지하는 환경에서 그 폭만큼 빼 줌 (JS가 채움) → 오른쪽 잘림 방지 */
+  --u: calc(min(100vw - var(--sbw, 0px), 1920px) / 1920);
+  --bg:#16110d; --bg2:#1f1813; --footer:#110d09; --orange:#e77f29; --brown:#6e2812; --teal:#11a591;
+  --mint:#7ee4d6; --grey:#c4c1be; --sub:#d9d5d1; --badge:#553022;
+  --kr:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+  /* 영문 라벨 전용 세리프 (한글이 섞이면 Pretendard로 표시) */
+  /* 맥·윈도우 어디서나 같은 글꼴로 보이도록 웹폰트(Libre Baskerville)를 먼저 씀
+     (예전엔 Bookman이 먼저라 Office가 깔린 윈도우에서만 글꼴·폭이 달라졌음) */
+  --serif:'Libre Baskerville','Pretendard',serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--kr);font-weight:400;color:#fff;background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1920px;margin:0 auto;position:relative}
+
+/* ---------- 공통 ---------- */
+.label{font-family:var(--serif);font-size:max(calc(25*var(--u)),12px);color:var(--mint);letter-spacing:.04em;line-height:1}
+.h2{font-size:max(calc(76*var(--u)),26px);font-weight:500;line-height:1.2;color:#fdfdfd;letter-spacing:-.025em}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end}
+.sec-head .more{margin-bottom:calc(24*var(--u))!important}
+.more{display:inline-flex;align-items:center;gap:calc(22*var(--u));font-size:max(calc(30*var(--u)),15px);font-weight:500;color:var(--grey);transition:color .3s}
+.more img{width:calc(30*var(--u));min-width:18px;transition:transform .35s var(--ease)}
+.more:hover{color:#fff}
+.more:hover img{transform:translateX(calc(8*var(--u)))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(14*var(--u));min-width:calc(292*var(--u));height:calc(76*var(--u));padding:0 calc(36*var(--u));font-size:max(calc(27*var(--u)),14px);font-weight:500;color:#fff;transition:filter .3s, transform .3s var(--ease)}
+.btn img{width:calc(26*var(--u));min-width:16px;transition:transform .35s var(--ease)}
+.btn:hover{filter:brightness(1.15);transform:translateY(calc(-3*var(--u)))}
+.btn:hover img{transform:translateX(calc(6*var(--u)))}
+
+/* ↗ 화살표: 호버하면 2시 방향으로 살짝 밀림 */
+.ne{display:inline-grid;place-items:center;overflow:hidden}
+.ne img{display:block}
+.ne img{transition:transform .5s var(--ease), filter .4s}
+.ne-hover:hover .ne img{transform:translate(22%,-22%)}
+
+/* ---------- 헤더 + 메가 메뉴 ---------- */
+.header{position:relative;z-index:50;height:calc(100*var(--u));background:var(--bg)}
+.hd-bar{height:100%;display:flex;align-items:center;padding:0 calc(73*var(--u)) 0 calc(84*var(--u));position:relative;z-index:2;background:var(--bg);transition:background .3s}
+.header.open .hd-bar{background:#1c1511}
+.logo img{width:calc(208*var(--u))}
+.gnb{position:absolute;left:calc(645*var(--u));top:0;height:100%;display:flex}
+.gnb > li{position:relative;height:100%;display:flex;align-items:center}
+.gnb{gap:calc(118*var(--u))}
+.gnb-a{font-size:max(calc(24*var(--u)),13px);font-weight:500;position:relative;transition:color .3s;padding:calc(10*var(--u)) 0}
+.gnb-a::after{content:'';position:absolute;left:0;right:0;bottom:calc(-26*var(--u));height:3px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.gnb > li.on .gnb-a{color:var(--orange)}
+.gnb > li.on .gnb-a::after{transform:scaleX(1)}
+.sub{position:absolute;top:100%;left:50%;transform:translateX(-50%);text-align:center;padding-top:calc(54*var(--u));white-space:nowrap;pointer-events:none}
+.sub li{opacity:0;transform:translateY(calc(-12*var(--u)));transition:opacity .25s, transform .25s}
+.sub li + li{margin-top:calc(34*var(--u))}
+.sub a{position:relative;display:inline-block;font-size:max(calc(21*var(--u)),12px);color:#a9a39e;transition:color .25s}
+.sub a::after{content:'';position:absolute;left:50%;right:50%;bottom:calc(-8*var(--u));height:2px;background:var(--orange);transition:left .35s var(--ease), right .35s var(--ease)}
+.sub a:hover{color:#fff}
+.sub a:hover::after{left:0;right:0}
+.gnb > li.on .sub a{color:#ece7e3}
+.header.open .sub{pointer-events:auto}
+.header.open .sub li{opacity:1;transform:none;transition:opacity .45s var(--ease), transform .55s var(--ease);transition-delay:calc(.12s + var(--i) * .05s)}
+.mega{position:absolute;left:0;right:0;top:100%;height:0;overflow:hidden;background:#1c1511;border-top:1px solid rgba(255,255,255,.06);transition:height .5s var(--ease);z-index:1}
+.header.open .mega{height:calc(450*var(--u))}
+.mega-in{position:relative;height:calc(450*var(--u))}
+.mega-title{position:absolute;left:calc(84*var(--u));top:calc(54*var(--u));opacity:0;transform:translateY(calc(12*var(--u)));transition:.5s var(--ease) .1s}
+.mega-title strong{display:block;font-size:max(calc(40*var(--u)),18px);font-weight:600;letter-spacing:-.02em}
+.mega-title span{display:block;margin-top:calc(18*var(--u));font-size:max(calc(20*var(--u)),12px);color:#9d958f;line-height:1.8}
+.header.open .mega-title{opacity:1;transform:none}
+.mega-promo{position:absolute;right:calc(73*var(--u));top:calc(40*var(--u));width:calc(420*var(--u));height:calc(250*var(--u));border-radius:calc(18*var(--u));overflow:hidden;opacity:0;transform:translateY(calc(16*var(--u)));transition:.6s var(--ease) .2s}
+.header.open .mega-promo{opacity:1;transform:none}
+.mega-promo > img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.mega-promo:hover > img{transform:scale(1.06)}
+.mega-promo .txt{position:absolute;inset:auto 0 0 0;padding:calc(22*var(--u)) calc(26*var(--u));background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);display:flex;justify-content:space-between;align-items:flex-end}
+.mega-promo em{font-style:normal;font-family:var(--serif);font-size:max(calc(14*var(--u)),10px);color:var(--mint);letter-spacing:.06em}
+.mega-promo b{display:block;font-size:max(calc(24*var(--u)),13px);font-weight:600;margin-top:calc(6*var(--u))}
+.mega-promo .ne{width:calc(46*var(--u));height:calc(46*var(--u));border-radius:50%;background:var(--orange)}
+.mega-promo .ne img{width:calc(18*var(--u))}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s;z-index:40}
+body.mega-open .dim{opacity:1}
+
+.util{margin-left:auto;display:flex;align-items:center}
+.util .search img{width:calc(23*var(--u));transition:transform .3s}
+.util .search:hover img{transform:scale(1.15)}
+.f-color b,.f-btn b{font-weight:inherit}
+/* 영어일 때 히어로 제목이 길어지므로 조금 작게 */
+html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u))}
+/* 언어 선택 드롭다운 (사용자 요청: '컬렉션 보기' 대신, 배지 조금 크게) */
+.lang{position:relative;margin-left:calc(30*var(--u))}
+.util .kr{display:flex;align-items:center;gap:max(calc(8*var(--u)),5px);height:max(calc(46*var(--u)),34px);padding:0 max(calc(16*var(--u)),11px);border-radius:999px;background:var(--badge);color:#fff;
+  font-size:max(calc(20*var(--u)),13px);font-weight:700;letter-spacing:.02em;cursor:pointer;user-select:none;transition:background .3s}
+.util .kr b{font-weight:700}
+.util .kr svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lang-caret{width:max(calc(14*var(--u)),10px);height:max(calc(14*var(--u)),10px);transition:transform .35s var(--ease)}
+.util .kr:hover,.lang.open .kr{background:var(--orange)}
+.lang.open .lang-caret{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:60;min-width:max(calc(190*var(--u)),150px);margin:0;padding:6px;list-style:none;background:#1f1813;border:1px solid rgba(255,255,255,.08);border-radius:14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s, transform .3s var(--ease), visibility .25s}
+.lang.open .lang-menu{opacity:1;visibility:visible;transform:none}
+.lang-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:9px;color:#f1ece8;font-size:max(calc(18*var(--u)),14px);font-weight:500;text-align:left;cursor:pointer;transition:background .2s, color .2s}
+.lang-menu span{flex:1}
+.lang-menu em{font-style:normal;font-size:.78em;font-weight:700;letter-spacing:.06em;color:rgba(241,236,232,.45)}
+.lang-menu button:hover{background:rgba(255,255,255,.06)}
+.lang-menu button[aria-checked="true"],.lang-menu button[aria-checked="true"] em{color:var(--orange)}
+.menu-btn,.mnav,.bnav{display:none}
+
+/* ---------- 히어로 ---------- */
+/* 메인 비주얼(PC): 처음엔 댄스 몽타주 영상이 화면 가득 반복 재생 → 스크롤하면 영상이 WAVE 심볼의 비스듬한 막대 4개로 쪼개져
+   이퀄라이저처럼 출렁임 → 마지막엔 막대가 오른쪽으로 모이며 WAVE 로고가 되고 옆에 브랜드 문구.
+   (스포티파이는 '로고 모양 창 → 화면 전체'로 열리고, 우리는 반대로 '화면 전체 → 출렁이는 막대 → 로고'로 닫힘)
+   막대 모양은 SVG 마스크(#heroBars)를 JS가 매 프레임 계산. --txt/--shift/--tag 는 스크롤 진행도(0~1) */
+.hero{position:relative;height:calc(max(100vh, 905*var(--u)) + 420vh)}
+.hero-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--shift:0;--tag:0}
+.hero-box{position:absolute;left:50%;top:50%;width:max(100%, calc(max(100vh, 905*var(--u)) * 2.1622));aspect-ratio:1280/592;transform:translate(calc(-50% + var(--shift) * 20vw), -50%);will-change:transform}
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero-mask{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero-cam{display:none}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.8) 0%,rgba(14,9,6,.55) 30%,rgba(14,9,6,.15) 52%,rgba(14,9,6,0) 64%);opacity:calc(1 - var(--txt));pointer-events:none}
+.hero-copy{position:absolute;left:calc(82*var(--u));top:50%;transform:translateY(-50%)}
+.hero h1{font-size:calc(215*var(--u));line-height:calc(228*var(--u));letter-spacing:-.02em}
+.hero h1 b{display:block;font-weight:800;color:#f4efef;text-shadow:0 4px 28px rgba(0,0,0,.35);translate:calc(var(--txt) * -45%) 0;opacity:calc(1 - 1.3*var(--txt))}
+.hero h1 span{display:block;font-weight:500;color:#ffb83a;text-shadow:0 4px 28px rgba(0,0,0,.45);translate:calc(var(--txt) * -28%) 0;opacity:calc(1 - 1.15*var(--txt))}
+.hero-copy p{font-size:max(calc(44*var(--u)),16px);font-weight:600;color:#fff;margin-top:calc(48*var(--u));text-shadow:0 2px 16px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5);translate:0 calc(var(--txt) * -40px);opacity:calc(1 - 1.8*var(--txt))}
+.hero-tag{position:absolute;left:calc(82*var(--u));top:50%;font-family:var(--serif);font-size:max(calc(58*var(--u)),20px);line-height:1.35;color:#f4efea;letter-spacing:calc(.02em + .06em*var(--tag));opacity:var(--tag);transform:translateY(calc(-50% + (1 - var(--tag)) * 24px));pointer-events:none}
+.hero-tag em{display:block;font-style:normal;color:var(--orange)}
+.hero-fade{display:none}
+/* 움직임 줄이기 설정을 켠 사람: 핀 없이 첫 장면(멈춘 영상 화면)만 */
+@media (prefers-reduced-motion:reduce){
+  .hero{height:auto}
+  .hero-stage{position:relative;height:calc(905*var(--u))}
+  .hero-mask,.hero-tag{display:none}
+  .hero-led{animation:none}
+}
+}
+}
+
+@keyframes led{0%{opacity:.35}8%{opacity:.75}10%{opacity:.2}12%{opacity:.8}30%{opacity:.45}48%{opacity:.85}50%{opacity:.15}51%{opacity:.7}70%{opacity:.4}86%{opacity:.9}88%{opacity:.3}100%{opacity:.35}}
+
+/* ---------- 아이콘 메뉴 ---------- */
+/* 아이콘 메뉴+배너 묶음: ABOUT 마지막 100vh 동안 ABOUT 영상은 고정된 채, 이 묶음이 아래에서 올라와 덮음 */
+.meet{position:relative;z-index:4;margin-top:-100vh;background:var(--bg);padding-top:calc(150*var(--u));padding-bottom:calc(200*var(--u));box-shadow:0 -40px 80px rgba(0,0,0,.45)}
+/* 커튼 다음 섹션들도 ABOUT 영상(아직 고정 중) 위를 덮도록 */
+.meet ~ section,.meet ~ .footer{position:relative;z-index:4;background:var(--bg)}
+.meet-head{text-align:center;padding:0 calc(82*var(--u))}
+.meet-tag{display:inline-flex;align-items:center;gap:max(calc(10*var(--u)),8px);font-size:max(calc(24*var(--u)),20px);font-weight:700;color:#fdfdfd}
+.meet-tag svg{width:max(calc(30*var(--u)),24px);height:auto;color:var(--orange)}
+.meet-head h2{font-size:clamp(40px, calc(86*var(--u)), 96px);font-weight:800;line-height:1.2;letter-spacing:-.02em;color:#fdfdfd;margin-top:0}
+.meet-sub{font-size:max(calc(32*var(--u)),24px);font-weight:400;color:#e9e4e0;margin-top:40px}
+/* 아이콘 4개(이용안내는 사용자 요청으로 삭제): 가운데 모아 같은 간격 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);padding:calc(110*var(--u)) calc(300*var(--u)) 0}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:calc(40*var(--u));font-size:max(calc(29*var(--u)),14px);font-weight:500}
+.quick a span{transition:color .3s}
+.quick a:hover span,.quick a.go span{color:var(--orange)}
+.quick .ic{position:relative;display:grid;place-items:center;font-style:normal}
+.quick .ic img{height:calc(100*var(--u));width:auto}
+/* 나만의 스타일(레코드판)에만 퍼지는 음파 링 */
+.quick .ic::before,.quick .ic::after{content:'';position:absolute;left:50%;top:50%;width:calc(120*var(--u));height:calc(120*var(--u));min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--orange);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none}
+.q-disc:hover .ic::before,.q-disc.go .ic::before{animation:ring 1.4s ease-out infinite}
+.q-disc:hover .ic::after,.q-disc.go .ic::after{animation:ring 1.4s ease-out .7s infinite}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.6);opacity:.55}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+/* 헤드폰: 베이스 비트처럼 쿵쿵 */
+.q-hp:hover .ic img,.q-hp.go .ic img{animation:beat .8s var(--ease) infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(.96)}45%{transform:scale(1.08)}70%{transform:scale(1)}}
+/* 레코드판: 회전 */
+.q-disc:hover .ic img,.q-disc.go .ic img{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 라디오: 주파수 맞추듯 지직 떨림 */
+.q-radio:hover .ic img,.q-radio.go .ic img{animation:tune .5s steps(2) infinite}
+@keyframes tune{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-2px,1px) rotate(-3deg)}40%{transform:translate(2px,-1px) rotate(2deg)}60%{transform:translate(-1px,-1px) rotate(-1deg)}80%{transform:translate(1px,1px) rotate(3deg)}100%{transform:translate(0,0) rotate(0)}}
+/* 음표: 통통 튀면서 작은 음표가 날아오름 */
+.q-note:hover .ic img,.q-note.go .ic img{animation:hop .7s var(--ease) infinite}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-16%) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}80%{transform:translateY(-4%) rotate(0)}}
+.q-note .ic b{position:absolute;top:10%;font-size:max(calc(34*var(--u)),14px);color:var(--orange);opacity:0;font-weight:700;pointer-events:none}
+.q-note .ic b:nth-of-type(1){left:-10%}
+.q-note .ic b:nth-of-type(2){right:-12%}
+.q-note:hover .ic b:nth-of-type(1),.q-note.go .ic b:nth-of-type(1){animation:float 1.4s ease-out infinite}
+.q-note:hover .ic b:nth-of-type(2),.q-note.go .ic b:nth-of-type(2){animation:float 1.4s ease-out .7s infinite}
+@keyframes float{0%{opacity:0;transform:translate(0,10px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(-14px,-60px) scale(1.1) rotate(-20deg)}}
+/* 종: 위쪽 고리를 축으로 딸랑딸랑 */
+@keyframes ding{0%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}25%{transform:rotate(-15deg)}40%{transform:rotate(10deg)}55%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}80%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.quick .ic img,.quick .ic::before,.quick .ic::after,.quick .ic b{animation:none!important}}
+
+/* ---------- 오렌지 배너 ---------- */
+.banner{margin:calc(80*var(--u)) calc(73*var(--u)) 0 calc(84*var(--u));height:calc(215*var(--u));background:var(--orange);border-radius:calc(30*var(--u));display:flex;align-items:center;padding:0 calc(80*var(--u)) 0 calc(59*var(--u));color:#140f0c;transition:transform .4s var(--ease), box-shadow .4s}
+.banner:hover{transform:translateY(calc(-4*var(--u)));box-shadow:0 calc(16*var(--u)) calc(40*var(--u)) rgba(231,127,41,.25)}
+.banner .star{width:calc(78*var(--u));margin-right:calc(58*var(--u))}
+.banner h3{font-size:max(calc(46*var(--u)),18px);font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.banner p{font-size:max(calc(28*var(--u)),13px);font-weight:500;color:#3a2a1d;margin-top:calc(10*var(--u))}
+.banner .go{margin-left:auto;display:flex;align-items:center;gap:calc(30*var(--u));font-size:max(calc(28*var(--u)),14px);font-weight:600;padding-bottom:calc(10*var(--u));border-bottom:2px solid #140f0c;align-self:center}
+.banner .go img{width:calc(30*var(--u));transition:transform .35s var(--ease)}
+.banner:hover .go img{transform:translateX(calc(8*var(--u)))}
+
+/* ---------- ABOUT (사진은 호버 반응 없음) ----------
+   PC: 화면 가득 고정(sticky) → 오른쪽 작은 WAVE 막대(히어로 끝 로고 자리) 안에 영상 → 스크롤하면 막대가 커지며 영상이 화면 전체로 열림 → 문구가 아래에서 올라옴(스포티파이식) */
+.about{position:relative;z-index:3;height:calc(max(100vh, 905*var(--u)) + 420vh);margin-top:calc(-1 * max(100vh, 905*var(--u)))}
+.about-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--cov:1;--tag:1;visibility:hidden}
+.about-stage.live{visibility:visible}
+.about-tag{z-index:2}
+.about-stage::before,.about-stage::after{content:'';position:absolute;left:0;right:0;height:4px;background:var(--bg);z-index:1;opacity:var(--cov);pointer-events:none}
+.about-stage::before{top:0}
+.about-stage::after{bottom:0}
+.about figure{position:absolute;inset:0;margin:0}
+.about figure img,.about-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.about-vid{opacity:0;transition:opacity .6s}
+.about-vid.on{opacity:1}
+.about-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.86) 0%,rgba(14,9,6,.6) 38%,rgba(14,9,6,.1) 70%,rgba(14,9,6,0) 100%);opacity:var(--txt)}
+.about-mask{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);display:block;pointer-events:none}
+.about .txt{position:absolute;left:calc(82*var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:2}
+.about .txt > *{--k:clamp(0, calc(var(--txt) * 2.2 - var(--i) * .3), 1);opacity:var(--k);translate:0 calc((1 - var(--k)) * 70px)}
+/* 제목은 굵게(800), 본문은 보통(400) → 굵기로 구분. 색은 그대로 */
+.about .h2{--i:0;font-size:max(calc(64*var(--u)),48px);font-weight:800;letter-spacing:-.02em;line-height:1.3;margin-top:0;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.about .body{--i:1;font-size:max(calc(42*var(--u)),32px);font-weight:400;line-height:1.4;color:#f1ece8;margin-top:max(calc(32*var(--u)),24px);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.about .btn{--i:3;background:var(--teal);margin-top:calc(60*var(--u));align-self:flex-start}
+.about figcaption{position:absolute;font-family:var(--serif);color:#fff;letter-spacing:.02em;opacity:var(--txt);z-index:2}
+.about .cap1{right:calc(82*var(--u));top:calc(60*var(--u));font-size:max(calc(22*var(--u)),11px)}
+.about .cap2{left:calc(82*var(--u));bottom:calc(60*var(--u));font-size:max(calc(23*var(--u)),11px)}
+@media (prefers-reduced-motion:reduce){
+  .about{height:auto;margin-top:0}
+  .meet{margin-top:0;box-shadow:none}
+  .about-stage{position:relative;height:max(100vh, calc(905*var(--u)));visibility:visible}
+  .about-tag{display:none}
+  .about-mask,.about-stage::before,.about-stage::after{display:none}
+}
+
+/* ---------- FIND YOUR SOUND (새 레이아웃) ---------- */
+.find{padding:0 calc(73*var(--u)) calc(260*var(--u)) calc(82*var(--u))}
+.pcards{display:flex;gap:calc(24*var(--u));height:calc(600*var(--u));margin-top:calc(110*var(--u))}
+/* 스크롤하면 카드가 하나씩 펼쳐짐: 섹션이 화면에 고정된 채 스크롤 양만큼 1→2→3→4번 카드 차례로 */
+.find-pin{height:calc(100vh + 5 * 220vh)}   /* '확확 넘어간다' 피드백 세 번: 60→110→160→220vh */
+.find-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
+@media (prefers-reduced-motion:reduce){.outro{height:auto;padding:calc(320*var(--u)) calc(80*var(--u))}.outro-in{position:relative;height:auto}.find-pin{height:auto}.find-stage{position:static;height:auto}}
+.pcard{position:relative;flex:1 1 0;min-width:0;border-radius:calc(32*var(--u));overflow:hidden;cursor:pointer;color:var(--fg);
+  background:radial-gradient(120% 90% at 50% 38%, var(--c1) 0%, var(--c2) 100%);
+  --bg-c:var(--c1);--rx:0deg;--ry:0deg;--lift:0;perspective:1000px;outline:none;
+  transition:flex-grow 1.1s var(--ease), margin 1.1s var(--ease), opacity .6s, transform .5s var(--ease), box-shadow .5s}
+.pcard:hover,.pcard:focus-visible{--lift:1;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pc-num{position:absolute;left:calc(32*var(--u));top:calc(28*var(--u));font-size:max(calc(20*var(--u)),12px);font-weight:600;z-index:2}
+.pc-num i{font-style:normal;opacity:.45}
+.pc-stage{position:absolute;left:50%;top:44%;width:min(58%, calc(300*var(--u)));aspect-ratio:1;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:left 1.1s var(--ease), top 1.1s var(--ease), width 1.1s var(--ease)}
+.pc-hp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  transform:translateY(calc(var(--lift) * -10px)) rotateX(var(--ry)) rotateY(var(--rx)) scale(calc(1 + var(--lift) * .03));
+  filter:drop-shadow(0 calc(10px + var(--lift) * 14px) calc(14px + var(--lift) * 16px) rgba(0,0,0,.28));
+  transition:transform .5s var(--ease), filter .5s var(--ease);will-change:transform}
+.pcard.moving .pc-hp{transition:transform .12s linear, filter .5s var(--ease)}
+.pc-shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side, rgba(0,0,0,.32), rgba(0,0,0,0));
+  transform:translateX(calc(var(--rx) * -1.2px)) scale(calc(1 - var(--lift) * .18));opacity:calc(1 - var(--lift) * .35);transition:transform .5s var(--ease), opacity .5s}
+.pc-name{position:absolute;left:calc(32*var(--u));right:calc(32*var(--u));bottom:calc(32*var(--u));z-index:2;transition:left 1.1s var(--ease), bottom 1.1s var(--ease)}
+.pc-name .f-tag{display:inline-block}
+.pc-name h3{font-size:max(calc(40*var(--u)),20px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:calc(16*var(--u));white-space:nowrap;transition:font-size .8s var(--ease)}
+.pc-more{position:absolute;left:52%;right:calc(72*var(--u));top:50%;z-index:2;opacity:0;visibility:hidden;transform:translateY(calc(-50% + 24px));transition:opacity .4s, transform .6s var(--ease), visibility 0s .4s}
+.pc-more p{font-size:max(calc(28*var(--u)),15px);line-height:1.65;opacity:.85}
+.pc-more .f-foot{margin-top:calc(40*var(--u))}
+/* 펼친 상태: 고른 카드가 줄 전체로 커지고 나머지는 접힘 */
+.pcards.open .pcard{flex-grow:.0001;opacity:0;pointer-events:none;margin-right:calc(-24*var(--u))}
+.pcards.open .pcard.on{flex-grow:1;opacity:1;pointer-events:auto;cursor:default;box-shadow:none;margin-right:0}
+.pcard.on .pc-stage{left:27%;top:50%;width:min(30%, calc(380*var(--u)))}
+.pcard.on .pc-name{left:52%;bottom:calc(50% + 40*var(--u))}
+.pcard.on .pc-name h3{font-size:max(calc(72*var(--u)),30px)}
+.pcard.on .pc-more{opacity:1;visibility:visible;transform:translateY(-10%);transition:opacity .6s .5s, transform .8s .5s var(--ease)}
+.f-tag{font-family:var(--serif);font-size:max(calc(15*var(--u)),10px);letter-spacing:.06em;padding:calc(8*var(--u)) calc(14*var(--u));border:1px solid currentColor;border-radius:99px;opacity:.85}
+.f-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:max(calc(14*var(--u)),10px);padding-top:calc(24*var(--u));border-top:1px solid color-mix(in srgb, currentColor 22%, transparent)}
+.f-color{display:flex;align-items:center;white-space:nowrap;gap:max(calc(12*var(--u)),8px);font-size:max(calc(20*var(--u)),12px);font-weight:500}
+.f-color i{width:calc(22*var(--u));height:calc(22*var(--u));min-width:12px;min-height:12px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 2px color-mix(in srgb, currentColor 25%, transparent)}
+.f-btn{display:inline-flex;align-items:center;white-space:nowrap;flex:none;gap:max(calc(12*var(--u)),7px);font-size:max(calc(21*var(--u)),13px);font-weight:600;padding:calc(14*var(--u)) calc(22*var(--u));border-radius:99px;background:var(--fg);color:var(--bg-c);transition:transform .35s var(--ease), box-shadow .35s}
+.f-btn img{width:calc(18*var(--u));min-width:12px;filter:var(--icon-filter);transition:transform .35s var(--ease)}
+.f-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.f-btn:hover img{transform:translateX(4px)}
+
+/* ---------- EXPERIENCE ---------- */
+
+/* ---------- NEWS ---------- */
+.news{padding:calc(300*var(--u)) calc(73*var(--u)) calc(260*var(--u)) calc(82*var(--u))}
+.news .h2{margin-top:0}
+/* 섹션 제목: 스포티파이와 같은 크기·굵기 (1440에서 64px·800) */
+.find .h2,.news .h2,.comm .h2{font-size:clamp(40px, calc(86*var(--u)), 96px);font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.find .sec-head,.news .sec-head{justify-content:center;text-align:center}
+/* 제목 등장: 화면에 들어오면 아래에서 올라오며 나타남 */
+.rise{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease), transform 1s var(--ease)}
+.rise.in{opacity:1;transform:none}
+.sec-sub.rise{transition-delay:.12s}
+/* 섹션 제목 아래 설명 */
+.sec-sub{font-size:max(calc(32*var(--u)),18px);font-weight:400;line-height:1.55;color:#d9d2cc;margin-top:max(calc(32*var(--u)),16px)}
+@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none;transition:none}}
+/* --ng: 카드 사이 '머무는' 스크롤 거리 — 앞 카드가 가운데 멈춘 채 한동안 혼자 보이다가 다음 카드가 올라옴('너무 빠르다' 피드백). 마지막 카드도 같은 만큼 머문 뒤 지나감 */
+.ncards{--nh:max(min(calc(680*var(--u)), calc(100vh - 290px)), 300px);--ng:70vh;margin-top:calc(80*var(--u))}
+.ncards::after{content:'';display:none}
+/* PC도 모바일처럼(사용자 요청 '제목 날아가는 게 별로'): 제목+카드가 화면에 멈추고, 그 자리에서 다음 카드가 아래에서 올라와 덮음 */
+.news-pin{height:calc(100vh + 2 * 200vh)}
+.news-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;z-index:1}
+.ncards{display:grid}
+.ncards > .ncard{grid-area:1/1;position:relative;top:auto;margin:0!important}
+.ncard{position:sticky;top:calc((100vh - var(--nh)) / 2);height:var(--nh);display:block;border-radius:calc(32*var(--u));overflow:hidden;background:var(--nc);color:#fff;transform-origin:50% 50%;will-change:transform;cursor:pointer}
+.ncard + .ncard{margin-top:var(--ng)}
+/* 사진이 카드 전체를 채움(사람은 왼쪽), 오른쪽은 글이 잘 읽히게 살짝 어둡게 */
+.nc-media{position:absolute;inset:0;overflow:hidden}
+.nc-media img{width:100%;height:100%;object-fit:cover;object-position:0% 40%;transition:transform 1.2s var(--ease), filter 1.8s ease}
+.nc-media::after{content:'';position:absolute;inset:0;z-index:3;background:linear-gradient(90deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.35) 100%)}
+/* 사람만 오려 낸 사진을 맨 위에 → 조명은 사람 뒤 배경에만 비침 */
+.nc-media .nc-person{position:absolute;inset:0;z-index:2}
+.ncard:hover .nc-media img{transform:scale(1.04)}
+/* 은은하게 불 들어오는 모션: 맨 앞 카드만 천천히 밝아지고, 헤드폰 불빛이 사람 뒤에서 아주 천천히 일렁임 */
+.nc-media img{filter:brightness(.5) saturate(.75)}
+.ncard.lit .nc-media img{filter:brightness(1) saturate(1.05)}
+/* 깜빡임·번쩍임 없이 (사용자 피드백 '번쩍거려서 눈 아프다'): 켜질 때·꺼질 때 모두 1.8초 동안 천천히 밝아지고 어두워짐 */
+.nc-media::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0;background:radial-gradient(circle at var(--gx) var(--gy), var(--gc) 0, transparent 36%), radial-gradient(ellipse 60% 80% at calc(var(--gx) + 8%) 60%, var(--gc2) 0, transparent 62%)}
+.nc-media::before{transition:opacity 1.8s ease;animation:ncGlow 9s ease-in-out infinite}
+.ncard.lit .nc-media::before{opacity:.45}
+@keyframes ncGlow{0%,100%{transform:translateX(-1.5%) scale(.97)}50%{transform:translateX(1.5%) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.nc-media img,.ncard.lit .nc-media img{filter:none;transition:none}.nc-media::before{animation:none;transition:none}.ncard.lit .nc-media::before{opacity:.15}}
+.nc-txt{position:absolute;left:56%;right:calc(64*var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.nc-meta{display:flex;align-items:center;gap:max(calc(14*var(--u)),8px);font-size:max(calc(24*var(--u)),14px);font-weight:700}
+/* 칩: 흰 바탕 + 카드 색 글씨로 또렷하게 */
+.nc-meta .chip{padding:max(calc(8*var(--u)),5px) max(calc(20*var(--u)),12px);border-radius:99px;background:#fff;color:var(--nc);text-shadow:none;font-size:max(calc(24*var(--u)),14px);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nc-meta .code{letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ncard h3{font-size:max(calc(64*var(--u)),30px);font-weight:700;line-height:1.3;letter-spacing:-.02em;margin-top:max(calc(24*var(--u)),14px)}
+@media (prefers-reduced-motion:reduce){.ncard{position:relative;top:auto;transform:none!important}.news-pin{height:auto}.news-stage{position:static;height:auto;display:block;overflow:visible}.ncards{display:block}.ncards > .ncard + .ncard{margin-top:40px!important}}
+
+/* ---------- COMMUNITY ---------- */
+.comm{padding:calc(120*var(--u)) calc(80*var(--u)) calc(120*var(--u))}
+/* 마무리 문구 */
+/* 마무리 문구: 화면 가운데 멈춘 채 스크롤 한참 동안 머무름(바로 지나가지 않게) */
+.outro{height:230vh;padding:0 calc(80*var(--u));text-align:center}
+.outro-in{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.outro .rise{transition-duration:1.4s, 1.6s}
+.outro .sec-sub.rise{transition-delay:.45s}
+.outro-title{white-space:nowrap;font-size:clamp(40px, calc(104*var(--u)), 124px);font-weight:800;line-height:1.18;letter-spacing:-.03em;color:#fdfdfd}
+.outro .sec-sub{margin-top:max(calc(40*var(--u)),18px)}
+.comm .h2{margin-top:0}
+.comm .sec-head{justify-content:center;text-align:center;position:relative}
+/* 지그재그 둥근 카드 (스포티파이 '언제 어디서든 Spotify와 함께' 배치) */
+.comm{overflow:clip}   /* clip: 양 끝 사진은 잘리되 안쪽 sticky 고정은 동작 */
+/* PC도 고정(사용자 요청 '한 번 고정 후 내려가게'): 제목+사진이 화면 가운데 멈춰 잠시 머문 뒤 지나감 */
+.comm-pin{height:calc(100vh + 230vh)}   /* '흭흭 지나가지 않게': 머무는 길이 110→230vh */
+.comm-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;z-index:1}
+@media (prefers-reduced-motion:reduce){.comm-pin{height:auto}.comm-stage{position:static;height:auto;display:block}}
+.comm-list{display:flex;justify-content:center;align-items:flex-start;gap:calc(32*var(--u));margin-top:calc(130*var(--u))}
+.comm-list a{flex:0 0 auto;overflow:hidden;border-radius:max(calc(32*var(--u)),16px);aspect-ratio:1;box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.28)}
+.comm-list a{width:calc(470*var(--u))}
+.comm-list a:nth-child(even){margin-top:calc(140*var(--u))}
+.comm-list img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease), filter .3s}
+/* 커뮤니티에 들어오면 배경이 주황으로 바뀜 (스포티파이 섹션 색 전환) */
+.meet ~ .news,.meet ~ .comm,.meet ~ .outro{transition:background-color 1s var(--ease)}
+body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{background:#5c3019}
+/* 주황빛 배경의 시작(새로운 리듬 위)과 끝(마무리 문구 아래)을 어두운 색으로 부드럽게 이어 줌 → 섹션 경계에서 색이 뚝 잘려 보이지 않게 (특히 모바일) */
+.news::before,.outro::before{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:0}
+.news::before{top:0;height:min(45vh, 420px);background:linear-gradient(var(--bg), rgba(22,17,13,0))}
+.outro::before{bottom:0;height:min(55vh, 460px);background:linear-gradient(rgba(22,17,13,0), var(--bg))}
+.news .sec-head{position:relative;z-index:1}
+.outro-in{z-index:1}
+.comm-list a:hover img{transform:scale(1.06);filter:brightness(1.1)}
+/* PC 커뮤니티 사진 등장 모션(사용자 요청 '자연스럽게'): 화면에 들어오면 왼쪽부터 차례로 아래에서 떠오르며 선명해짐, 사진 안쪽은 살짝 확대됐다가 제자리로 */
+.comm-list a{opacity:0;transform:translateY(calc(90*var(--u))) scale(.96);transition:opacity 1.2s var(--ease), transform 1.5s var(--ease);transition-delay:calc(var(--d, 0) * .16s)}
+.comm-list a:nth-child(2){--d:1}.comm-list a:nth-child(3){--d:2}.comm-list a:nth-child(4){--d:3}
+.comm-list.in a{opacity:1;transform:none}
+.comm-list.now a,.comm-list.now img{transition:none!important}   /* 메뉴로 왔을 땐 모션 없이 바로 */
+.comm-list:not(.in) img{transform:scale(1.14)}
+.comm-list.enter img{transition:transform 2s var(--ease) calc(var(--d, 0) * .16s), filter .3s}
+@media (prefers-reduced-motion:reduce){.comm-list a{opacity:1;transform:none;transition:none}.comm-list:not(.in) img{transform:none}}
+
+/* ---------- FOOTER ---------- */
+/* 스포티파이 풋터 정렬: 왼쪽 로고 | 링크 칸들 | 오른쪽 끝 SNS, 아래 구분선 + 하단 링크. 넉넉한 여백 */
+.footer{margin-top:calc(108*var(--u));background:var(--footer);position:relative;padding:calc(130*var(--u)) calc(84*var(--u)) calc(70*var(--u));display:grid;grid-template-columns:auto 1fr;column-gap:calc(150*var(--u));align-items:start}
+.footer .flogo{width:calc(330*var(--u))}
+.fcols{display:flex;gap:calc(60*var(--u))}
+.fjoin{margin-left:auto;text-align:right}
+.fjoin .sns{justify-content:flex-end}
+.fcol h5{font-size:max(calc(26*var(--u)),13px);font-weight:600;color:#f0f0f0;margin-bottom:calc(28*var(--u))}
+.fcol li{font-size:max(calc(21*var(--u)),12px);color:#d4d0cc;margin-bottom:calc(18*var(--u))}
+.fcol:nth-child(1){width:calc(182*var(--u))}
+.fcol:nth-child(2){width:calc(144*var(--u))}
+.fcol:nth-child(3){width:calc(172*var(--u))}
+.fcol li a,.fbottom a{transition:color .3s}
+.fcol li a:hover,.fbottom a:hover{color:var(--orange)}
+.fjoin h5{font-size:max(calc(25*var(--u)),13px);font-weight:600;color:#f0f0f0}
+.fjoin p{font-size:max(calc(21*var(--u)),12px);color:#d4d0cc;margin-top:calc(26*var(--u))}
+.sns{display:flex;align-items:center;gap:calc(32*var(--u));margin-top:calc(32*var(--u))}
+.sns a{transition:transform .3s var(--ease), filter .3s}
+.sns a:hover{transform:translateY(calc(-4*var(--u)));filter:drop-shadow(0 0 6px rgba(231,127,41,.6))}
+.sns .yt img{width:calc(55*var(--u))}
+.sns .fb img,.sns .ig img{width:calc(42*var(--u))}
+.sns .sp img{width:calc(45*var(--u))}
+.fbottom .copy{display:none}
+.fbottom{grid-column:1/-1;margin-top:calc(120*var(--u));padding-top:calc(48*var(--u));border-top:1px solid rgba(255,255,255,.1);display:flex;gap:calc(56*var(--u));font-size:max(calc(21*var(--u)),12px);color:#d4d0cc}
+
+/* 움직임 줄이기: 모바일 취향대로도 고정 없이 손으로 넘기기 */
+@media (prefers-reduced-motion:reduce) and (max-width:767px), (prefers-reduced-motion:reduce) and (max-width:1024px) and (hover:none) and (pointer:coarse){
+  .comm-pin{height:auto!important}.comm-stage{position:relative!important;height:auto!important;padding:70px 0 90px!important}.comm-list a{opacity:1!important;transform:none!important}
+  .about{height:auto!important}.about-stage{position:relative!important;height:max(560px, 88svh)!important}.meet{margin-top:0!important;border-radius:0!important;box-shadow:none!important}
+  .find-pin,.news-pin{height:auto!important}.find-stage,.news-stage{position:relative!important;height:auto!important;display:block!important;padding:60px 0!important;overflow:visible!important}
+  .pcards,.ncards{display:flex!important;flex-direction:column;gap:20px}.pcard,.ncard{grid-area:auto;transform:none!important}
+  .outro{height:auto!important;padding:110px var(--p) 120px!important}.outro-in{position:relative!important;height:auto!important}
+}
+@media (prefers-reduced-motion:reduce){.find-pin{height:auto!important}.find-stage{position:static!important;height:auto!important;display:block!important}.pcard{position:relative!important;top:auto!important;transform:none!important}.pcards::after{display:none}}
+
+/* 위로가기 버튼 (오른쪽 아래 고정, 조금 내려가면 나타남) */
+.to-top{position:fixed;right:calc(48*var(--u));bottom:calc(48*var(--u) + var(--lift, 0px));z-index:30;width:calc(76*var(--u));height:calc(76*var(--u));min-width:50px;min-height:50px;border-radius:50%;background:rgba(31,24,19,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;color:#f4efea;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s, background .35s, color .35s, box-shadow .35s, scale .25s var(--ease)}
+.to-top.show{opacity:1;visibility:visible;transform:none;transition:opacity .35s, transform .35s var(--ease), background .35s, color .35s, box-shadow .35s, scale .25s var(--ease)}
+/* 바깥 고리: 얼마나 내려왔는지 주황 선이 차오름 */
+.tt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.tt-ring circle{fill:none;stroke-width:2}
+.tt-track{stroke:rgba(255,255,255,.13)}
+.tt-prog{stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:calc(138.2 * (1 - var(--sp, 0)));transition:stroke .35s}
+.tt-arrow{position:relative;width:40%;height:40%;overflow:hidden;display:block}
+.tt-arrow svg{display:block;width:100%;height:100%}
+/* 누르면 퍼지는 물결 2겹 (WAVE) */
+.to-top::before,.to-top::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--orange);opacity:0;pointer-events:none}
+.to-top.pop::before{animation:ttWave .8s ease-out}
+.to-top.pop::after{animation:ttWave .8s ease-out .16s}
+@keyframes ttWave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+.to-top.pop .tt-arrow svg{animation:ttShoot .6s var(--ease)}
+@keyframes ttShoot{0%{transform:none}45%{transform:translateY(-130%);opacity:0}46%{transform:translateY(130%);opacity:0}100%{transform:none;opacity:1}}
+@media (hover:hover){
+  /* 호버: 주황으로 채워지고 화살표가 위로 빠져나갔다 아래에서 다시 올라옴, 살짝 커짐 */
+  .to-top:hover{background:var(--orange);color:#fff;box-shadow:0 12px 30px rgba(231,127,41,.38);scale:1.08}
+  .to-top:hover .tt-prog{stroke:#fff}
+  .to-top:hover .tt-track{stroke:rgba(255,255,255,.3)}
+  .to-top:hover .tt-arrow svg{animation:ttShoot .6s var(--ease)}
+}
+.to-top:active{scale:.9}
+.menu-open .to-top{opacity:0;visibility:hidden}
+
+/* =================================================================
+   모바일 / 태블릿 (1024px 이하)
+   ================================================================= */
+/* 모바일·태블릿 레이아웃은 "폰/태블릿(터치 기기)" 또는 아주 좁은 창(767px 이하)에서만.
+   맥북·윈도우 노트북·PC는 해상도/배율(125%·150%)과 상관없이 항상 PC 레이아웃을 비율 그대로 축소해서 보여 줌 */
+@media (max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse){
+  :root{--p:24px}
+  .to-top{right:16px;bottom:calc(var(--bn) + 14px + var(--lift, 0px));width:46px;height:46px;min-width:0;min-height:0}
+  /* 하단 내비게이션 바(사용자 요청: 햄버거 대신) — 지금 보고 있는 섹션은 주황 */
+  :root{--bn:calc(62px + env(safe-area-inset-bottom, 0px))}
+  body{padding-bottom:var(--bn)}
+  html,body{overflow-anchor:none}   /* 고정(sticky) 구간이 많아 브라우저 자동 스크롤 보정이 내비 이동 위치를 밀어 버려서 끔 */
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--bn);padding-bottom:env(safe-area-inset-bottom, 0px);display:grid;grid-template-columns:repeat(5,1fr);
+    background:rgba(22,17,13,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(241,236,232,.55);font-size:11px;font-weight:600;letter-spacing:-.01em;transition:color .3s;-webkit-tap-highlight-color:transparent}
+  .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+  .bnav a.on{color:var(--orange)}
+  .bnav a.on svg{transform:translateY(-1px) scale(1.08)}
+  .bnav a:active svg{transform:scale(.88)}
+  /* 모바일 헤더: 히어로·ABOUT 위에서는 배경 없이 투명(영상 위에 로고만), 다음 섹션 카드가 올라오면 어두운 배경 (사용자 요청) */
+  .header{height:60px;position:fixed;top:0;left:0;right:0;background:transparent;transition:background-color .4s}
+  .header::before{content:'';position:absolute;inset:0 0 -24px;background:linear-gradient(rgba(10,7,5,.45),rgba(10,7,5,0));pointer-events:none;transition:opacity .4s}
+  .header .hd-bar{background:transparent}
+  .header.solid{background:rgba(22,17,13,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .header.solid::before{opacity:0}
+  .hd-bar{padding:0 var(--p)}
+  .logo img{width:120px}
+  .gnb,.mega,.dim{display:none}
+  .util .search img{width:21px}
+  .lang{margin-left:12px}
+  .util .kr{height:36px;padding:0 12px;gap:6px;font-size:13px}
+  .lang-menu{min-width:160px}
+  .menu-btn{display:none!important}   /* 햄버거 삭제(사용자 요청) → 하단 내비게이션 바 */
+  .menu-btn i{width:20px}
+  .menu-btn i:nth-child(2){width:14px}
+  .menu-btn i{display:block;height:2px;background:#fff;transition:transform .3s var(--ease), opacity .3s}
+  .menu-open .menu-btn i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-open .menu-btn i{width:20px}
+  .menu-open .menu-btn i:nth-child(2){opacity:0}
+  .menu-open .menu-btn i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mnav{display:block;position:fixed;left:0;right:0;top:60px;bottom:0;background:#1c1511;z-index:45;overflow-y:auto;transform:translateY(-12px);opacity:0;visibility:hidden;transition:opacity .35s, transform .45s var(--ease), visibility 0s .35s;padding:8px 0 40px}
+  .menu-open .mnav{opacity:1;visibility:visible;transform:none;transition:opacity .35s, transform .45s var(--ease)}
+  .m-group{border-bottom:1px solid rgba(255,255,255,.07)}
+  .m-head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:20px var(--p);font-size:18px;font-weight:600;text-align:left}
+  .m-head i{width:10px;height:10px;border-right:2px solid #aaa;border-bottom:2px solid #aaa;transform:rotate(45deg);transition:transform .35s var(--ease)}
+  .m-group.on .m-head{color:var(--orange)}
+  .m-group.on .m-head i{transform:rotate(-135deg);border-color:var(--orange)}
+  .m-sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+  .m-sub > ul{overflow:hidden}
+  .m-group.on .m-sub{grid-template-rows:1fr}
+  .m-sub a{display:block;padding:11px calc(var(--p) + 12px);font-size:15px;color:#bdb6b0}
+  .m-sub ul{padding-bottom:6px}
+  .m-sub a:hover{color:#fff}
+  body.menu-open{overflow:hidden}
+
+  .more{font-size:14px;gap:10px}
+  .btn{min-width:0;height:50px;padding:0 24px;font-size:15px;gap:10px}
+  .label{font-size:13px}
+  .h2{font-size:30px;line-height:1.3}
+  .sec-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+  .sec-head > div{display:contents}
+  .sec-head .label{grid-column:1/-1;grid-row:1}
+  .sec-head .h2{grid-column:1/-1;grid-row:2}
+  .sec-head .sec-sub{grid-column:1/-1;grid-row:3}
+  .sec-head .more{grid-column:2;grid-row:2;align-self:center;white-space:nowrap;font-size:15px;gap:8px;margin:12px 0 0!important}
+  .sec-head .more img{width:16px;min-width:16px}
+
+  /* 모바일 히어로: 처음엔 사진 + 전광판 깜빡임 → 영상이 재생되기 시작하면 사진이 사라지고 댄스 영상(PC와 같은 몽타주) */
+  .hero{height:auto}
+  /* 모바일 히어로: 첫 화면을 영상이 꽉 채움(헤더 아래 ~ 화면 끝, 사용자 요청) — 글은 하단 내비 위로 */
+  .hero-stage{position:relative;top:auto;height:100svh;min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:72px var(--p) calc(var(--bn) + 40px)}
+  .hero-mask,.hero-tag,.hero-fade{display:none}
+  .hero-box{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;will-change:auto}
+  .hero-box .hero-vid{object-position:48% center}
+  .hero-cam{transition:opacity .8s}
+  .hero.vid-on .hero-cam{opacity:0}
+  .hero-cam{display:block;position:absolute;left:58%;top:0;height:100%;width:max(100%, 1273px);transform:translateX(-58%)}
+  .hero-cam img{position:absolute;display:block;max-width:none;left:0;top:0;width:100%}
+  .hero-bg{height:100%;object-fit:cover}
+  .hero-led{height:auto;mix-blend-mode:screen;opacity:.35;animation:led 5.2s steps(1,end) infinite;pointer-events:none}
+  .hero-shade{background:linear-gradient(0deg,rgba(22,17,13,.94) 8%,rgba(22,17,13,.55) 45%,rgba(22,17,13,0) 70%);opacity:1}
+  .hero-copy{position:relative;left:auto;top:auto;transform:none}
+  .hero h1{font-size:64px;line-height:1.1}
+  .hero h1 b{text-shadow:0 4px 28px rgba(0,0,0,.35)}
+  .hero h1 span{text-shadow:0 4px 28px rgba(0,0,0,.45)}
+  .hero-copy p{font-size:17px;margin-top:18px;line-height:1.5;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+
+  /* 아이콘 메뉴: 모바일은 5개를 한 줄에 다 보이게 (박스·스크롤 없음) */
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:36px 12px 0}
+  .quick a{gap:12px;font-size:12.5px;font-weight:500;text-align:center;line-height:1.35}
+  .quick .ic img{height:34px}
+  .quick .ic::before,.quick .ic::after{min-width:48px;min-height:48px}
+
+  .banner{margin:28px var(--p) 0;height:auto;border-radius:20px;padding:24px 22px;flex-wrap:wrap;gap:8px 14px}
+  .banner .star{width:42px;margin:0}
+  .banner > div{flex:1;min-width:200px}
+  .banner h3{font-size:19px}
+  .banner p{font-size:14px;margin-top:6px}
+  .banner .go{margin:14px 0 0 auto;font-size:15px;gap:14px;padding-bottom:8px}
+  .banner .go img{width:20px}
+
+  /* 모바일 커튼(사용자 요청: PC처럼) — ABOUT 영상은 화면에 멈추고, '당신의 첫 번째 WAVE' 섹션이 둥근 카드처럼 아래에서 올라와 덮음 */
+  .about{height:250svh;margin-top:0;padding:0}   /* 100svh 영상 + 50svh 머묾(글 읽는 시간) + 100svh 커튼 */
+  .meet{margin-top:-100svh;padding-top:64px;padding-bottom:20px;border-radius:0;box-shadow:0 -24px 48px rgba(0,0,0,.5)}
+  .meet-head{padding:0 var(--p)}
+  .meet-tag{font-size:16px}
+  .meet-tag svg{width:20px}
+  .meet-head h2{font-size:28px;margin-top:0}
+  .find .h2,.news .h2,.comm .h2{font-size:28px;font-weight:800}
+  .meet-sub{font-size:16px;margin-top:16px}
+  .sec-sub{font-size:15px;margin-top:12px}
+  .sec-sub br{display:none}
+  /* 모바일 '취향대로'·'새로운 리듬'(사용자 요청): 제목+카드가 한 화면에 딱 멈추고, 그 자리에서 다음 카드가 아래에서 올라와 덮음 */
+  .find-pin{height:calc(100svh + 3 * 140svh)}   /* '흭흭 지나간다' 피드백: 카드당 80→140svh */
+  .news-pin{display:block;height:calc(100svh + 2 * 140svh)}
+  .find-stage,.news-stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:60px 0 var(--bn);overflow:hidden;z-index:1}
+  .pcards,.ncards{display:grid!important;margin-top:28px!important}
+  .pcards::after,.ncards::after{display:none!important}
+  .pcard,.ncard{grid-area:1/1;position:relative!important;top:auto!important;margin:0!important;will-change:transform;transition:none!important}
+  .ncard{box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+  .pc-stage{width:min(72%, 25svh)!important}
+  /* 모바일 ABOUT(사용자 피드백 '영상과 텍스트가 따로 논다'): PC처럼 영상이 화면 가득, 글은 영상 위 아래쪽에 겹쳐 올라감 */
+  .about-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg);display:block;visibility:visible}
+  .about .txt{position:absolute;left:var(--p);right:var(--p);bottom:calc(var(--bn) + 40px);top:auto;z-index:2;transform:none;padding:0}
+  .about .txt > *{opacity:1;translate:none}
+  .about .h2{font-size:28px;margin-top:0;padding:0;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .about .body{font-size:17px;margin-top:14px;padding:0;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+  .about .btn{margin:28px 0 0}
+  .about figure{position:absolute;inset:0;width:auto;margin:0}
+  .about figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  /* 모바일 ABOUT: 사진 자리에서 영상 재생(사용자 요청) — 영상이 실제로 나오면 사진 위로 부드럽게 겹쳐 보임 */
+  .about figure{overflow:hidden}
+  .about-vid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .about-mask,.about-stage::before,.about-stage::after{display:none}
+  /* 위: 히어로와 이어지게 어두운 색에서 영상으로 번짐 / 아래: 글이 잘 읽히게 어둡게 */
+  .about-shade{display:block;opacity:1;z-index:1;background:linear-gradient(180deg,var(--bg) 0%,rgba(22,17,13,0) 20%,rgba(22,17,13,0) 40%,rgba(14,9,6,.78) 72%,rgba(14,9,6,.95) 100%)}
+  .about figcaption{right:auto;opacity:1}
+  .about .cap1{right:auto}
+  .about .cap2{left:16px}
+  .about figcaption{left:16px}
+  .about .cap1{top:16px;font-size:11px}
+  .about .cap2{bottom:16px;font-size:11px}
+
+  .find{padding:0 var(--p)}
+  /* 모바일: '새로운 리듬' 카드처럼 쌓이는 카드 — 카드가 헤더 아래에 멈추고, 다음 카드가 아래에서 올라와 덮으면 앞 카드는 살짝 작아지며 뒤로 넘어감 */
+  .pcards{--ng:45vh;display:block;height:auto;margin:36px 0 0;padding:0;overflow:visible}
+  .pcards::after{content:'';display:block;height:var(--ng)}
+  .pcard{position:sticky;top:72px;width:auto;border-radius:22px;display:flex;flex-direction:column;padding:20px 20px 22px;cursor:default;transform-origin:50% 50%;will-change:transform;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+  .pcard + .pcard{margin-top:var(--ng)}
+  .pcard:hover{box-shadow:none}
+  .pc-num{position:static;font-size:13px}
+  .pc-stage{position:relative;left:auto;top:auto;transform:none;width:72%;margin:6px auto 0}
+  .pc-hp{transform:none!important}
+  .pc-shadow{transform:none}
+  .pc-name{position:static;margin-top:14px}
+  .pc-name h3{font-size:24px;margin-top:10px}
+  .pc-more{position:static;opacity:1;visibility:visible;transform:none;margin-top:10px}
+  .pc-more p{font-size:14px;line-height:1.6}
+  .pc-more .f-foot{margin-top:16px}
+  .f-foot{margin-top:16px;padding-top:14px}
+  .f-btn{padding:9px 15px;font-size:13px}
+
+
+  .news{padding:0 var(--p)}
+  .news .h2{margin-top:0}
+  .find .sec-head,.news .sec-head{display:block;text-align:center}
+  .ncards{--ng:45vh;margin-top:36px}
+  .ncard{top:72px;height:auto;border-radius:22px}
+  .nc-media{position:relative;inset:auto;aspect-ratio:4/3}
+  .nc-media img{object-position:12% 40%}
+  .nc-media::after{background:linear-gradient(180deg, rgba(0,0,0,0) 55%, var(--nc) 100%)}
+  .ncard:hover .nc-media img{transform:none}
+  .nc-txt{position:static;transform:none;padding:6px 20px 24px}
+  .nc-meta{font-size:13px}
+  .nc-meta .chip{font-size:13px;padding:5px 12px}
+  .ncard h3{font-size:22px;margin-top:10px}
+
+  /* 모바일 커뮤니티(사용자 요청 '고정해줘'): 제목+사진이 한 화면에 멈추고, 스크롤하면 사진 4장이 하나씩 떠오름 */
+  .comm{padding:0 var(--p);overflow:visible}
+  .comm-pin{display:block;height:calc(100svh + 240svh)}
+  .comm-stage{display:flex;flex-direction:column;justify-content:center;position:sticky;top:0;height:100svh;padding:60px 0 var(--bn);z-index:1}
+  .comm-list a{will-change:transform,opacity;transition:none;--d:0}
+  .comm-list:not(.in) img{transform:none}
+  /* 모바일 마무리 문구도 PC처럼 화면 가운데 멈춘 채 천천히 올라옴(사용자 요청) */
+  .outro{height:190svh;padding:0 var(--p)}
+  .outro-in{position:sticky;top:0;height:100svh;padding:60px 0 var(--bn)}   /* 헤더~하단 내비 사이 정가운데 */   /* 위치 지정 필수: 아래 그라데이션(.outro::before)이 글씨를 덮지 않게 */
+  .outro-title{font-size:min(6.2vw, 34px)}
+  .comm .h2{margin-top:0}
+  .comm .sec-head{display:block;text-align:center}
+  .comm-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:36px;align-items:start}
+  .comm-list a,.comm-list a:nth-child(n){width:auto;margin-top:0;border-radius:18px}
+  .comm-list a:nth-child(even){margin-top:44px}
+
+
+  /* 풋터: 로고 → 소개·SNS → 메뉴 3단 → 하단 링크 순서로 정리 */
+  .footer{margin-top:72px;height:auto;padding:44px var(--p) 30px;display:flex;flex-direction:column;gap:0}
+  .fjoin{margin-left:0;text-align:left}
+  .footer .flogo,.fcols,.fbottom{position:static}
+  .footer .flogo{width:150px}
+  .fcols{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;margin-top:22px}
+  .fcol:nth-child(n){width:auto;padding-top:26px;text-align:center}
+  .fcol h5{font-size:15px;margin-bottom:14px}
+  .fcol li{font-size:14px;margin-bottom:11px}
+  .fcol li:last-child{margin-bottom:0}
+  .fjoin{order:-1;grid-column:1/-1;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+  .fjoin h5{grid-column:1;grid-row:1}
+  .fjoin p{grid-column:1;grid-row:2}
+  .fjoin .sns{grid-column:2;grid-row:1/3;justify-self:end}
+  .fjoin h5{font-size:16px}
+  .fjoin p{font-size:14px;margin-top:6px;color:#a9a39e}
+  .sns{gap:14px;margin-top:0}
+  .sns a{display:grid;place-items:center}
+  .sns .yt img{width:27px}
+  .sns .fb img,.sns .ig img{width:21px}
+  .sns .sp img{width:22px}
+  .fbottom{grid-column:auto;margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);gap:8px 18px;font-size:12.5px;flex-wrap:wrap;color:#a9a39e;flex-direction:row;align-items:normal}
+  .fbottom .copy{display:block;width:100%;font-size:11.5px;color:#6f6863;margin-top:6px}
+  /* 모바일: 사진 확대 효과 끄기 */
+  .comm-list a:hover img{transform:none!important}
+  /* 모바일: 둥근 모서리 제거 (배너·KR 배지·원형 버튼·색상 점은 유지) */
+  .f-btn,.f-tag,.about figure,.btn{border-radius:0!important}
+}
+@media (min-width:481px) and (max-width:767px), (min-width:481px) and (max-width:1024px) and (hover:none) and (pointer:coarse){
+  /* 뉴스: 3칸 카드형 (사진 위, 글 아래) */
+  /* 태블릿·큰 모바일: 글과 사진을 나란히 배치해 오른쪽 공백 제거 */
+  /* 태블릿 ABOUT: 영상 위 글 겹침(모바일과 같음), 글만 조금 크게 */
+  .about .h2{font-size:clamp(28px,4.6vw,40px)}
+  .about .body{font-size:clamp(17px,2.6vw,20px)}
+}
+@media (max-width:600px){
+  :root{--p:20px}
+  .hero-cam{width:max(100%, 1188px)}
+  .hero h1{font-size:50px}
+  .h2,.about .h2{font-size:27px}
+  .quick a span{white-space:nowrap}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="dim"></div>
+<div class="wrap" id="top">
+
+<!-- 헤더 -->
+<header class="header" id="hd">
+  <div class="hd-bar">
+    <a href="#" class="logo" data-go="top"><img src="img/logo.png" alt="WAVE YOUR SOUND. YOUR WORLD."></a>
+    <ul class="gnb">
+      <li data-title="브랜드" data-desc="음악이 흐르는 모든 순간을 위한<br>WAVE의 이야기를 만나보세요." data-en-title="Brand" data-en-desc="Discover the story of WAVE,<br>made for every moment with music.">
+        <a href="#" class="gnb-a" data-go="about" data-en="Brand">브랜드</a>
+        <div class="sub"><ul>
+          <li style="--i:0"><a href="#" data-go="top" data-en="Brand Film">브랜드 필름</a></li>
+          <li style="--i:1"><a href="#" data-go="about" data-en="The WAVE Story">WAVE 이야기</a></li>
+          <li style="--i:2"><a href="#" data-go="meet" data-en="Your First WAVE">첫 번째 WAVE</a></li>
+        </ul></div>
+      </li>
+      <li data-title="헤드폰" data-desc="취향을 닮은 컬러,<br>나만의 사운드를 골라보세요." data-en-title="Headphones" data-en-desc="Colors that match your taste,<br>pick a sound of your own.">
+        <a href="#" class="gnb-a" data-go="find" data-en="Headphones">헤드폰</a>
+        <div class="sub"><ul>
+          <li style="--i:0"><a href="#" data-go="find" data-en="All Collection">전체 컬렉션</a></li>
+          <li style="--i:1"><a href="#" data-go="pc1">Daily Cream</a></li>
+          <li style="--i:2"><a href="#" data-go="pc2">Silver Mood</a></li>
+          <li style="--i:3"><a href="#" data-go="pc3">Midnight Brown</a></li>
+          <li style="--i:4"><a href="#" data-go="pc4">Studio Black</a></li>
+        </ul></div>
+      </li>
+      <li data-title="저널" data-desc="새로운 리듬과 이야기를<br>가장 먼저 전해드려요." data-en-title="Journal" data-en-desc="New rhythms and stories,<br>delivered to you first.">
+        <a href="#" class="gnb-a" data-go="news" data-en="Journal">저널</a>
+        <div class="sub"><ul>
+          <li style="--i:0"><a href="#" data-go="nc1" data-en="New Colors">새로운 컬러</a></li>
+          <li style="--i:1"><a href="#" data-go="nc2" data-en="Time for Me">나만의 시간</a></li>
+          <li style="--i:2"><a href="#" data-go="nc3" data-en="Buying Guide">헤드폰 고르기</a></li>
+        </ul></div>
+      </li>
+      <li data-title="커뮤니티" data-desc="서로 다른 순간,<br>서로 다른 리듬을 나눠요." data-en-title="Community" data-en-desc="Different moments,<br>different rhythms, shared.">
+        <a href="#" class="gnb-a" data-go="comm" data-en="Community">커뮤니티</a>
+        <div class="sub"><ul>
+          <li style="--i:0"><a href="#" data-go="comm" data-en="WAVE Moments">WAVE 모먼트</a></li>
+          <li style="--i:1"><a href="#" data-go="footer" data-en="Support">고객지원</a></li>
+        </ul></div>
+      </li>
+    </ul>
+    <div class="util">
+      <div class="lang">
+        <button type="button" class="kr" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택 (Language)"><b>KR</b><svg class="lang-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+        <ul class="lang-menu" role="menu">
+          <li><button type="button" role="menuitemradio" data-lang="ko"><span>한국어</span><em>KR</em></button></li>
+          <li><button type="button" role="menuitemradio" data-lang="en"><span>English</span><em>EN</em></button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" aria-label="메뉴"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="mega">
+    <div class="mega-in">
+      <div class="mega-title"><strong>브랜드</strong><span>음악이 흐르는 모든 순간을 위한<br>WAVE의 이야기를 만나보세요.</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- 모바일 메뉴 -->
+<nav class="mnav">
+  <div class="m-group"><button class="m-head"><span data-en="Brand">브랜드</span><i></i></button><div class="m-sub"><ul><li><a href="#" data-go="top" data-en="Brand Film">브랜드 필름</a></li><li><a href="#" data-go="about" data-en="The WAVE Story">WAVE 이야기</a></li><li><a href="#" data-go="meet" data-en="Your First WAVE">첫 번째 WAVE</a></li></ul></div></div>
+  <div class="m-group"><button class="m-head"><span data-en="Headphones">헤드폰</span><i></i></button><div class="m-sub"><ul><li><a href="#" data-go="find" data-en="All Collection">전체 컬렉션</a></li><li><a href="#" data-go="pc1">Daily Cream</a></li><li><a href="#" data-go="pc2">Silver Mood</a></li><li><a href="#" data-go="pc3">Midnight Brown</a></li><li><a href="#" data-go="pc4">Studio Black</a></li></ul></div></div>
+  <div class="m-group"><button class="m-head"><span data-en="Journal">저널</span><i></i></button><div class="m-sub"><ul><li><a href="#" data-go="nc1" data-en="New Colors">새로운 컬러</a></li><li><a href="#" data-go="nc2" data-en="Time for Me">나만의 시간</a></li><li><a href="#" data-go="nc3" data-en="Buying Guide">헤드폰 고르기</a></li></ul></div></div>
+  <div class="m-group"><button class="m-head"><span data-en="Community">커뮤니티</span><i></i></button><div class="m-sub"><ul><li><a href="#" data-go="comm" data-en="WAVE Moments">WAVE 모먼트</a></li><li><a href="#" data-go="footer" data-en="Support">고객지원</a></li></ul></div></div>
+</nav>
+
+<!-- 모바일 하단 내비게이션 바 -->
+<nav class="bnav" aria-label="빠른 이동">
+  <a href="#" data-go="top" data-sec="hero"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/></svg><span data-en="Home">홈</span></a>
+  <a href="#" data-go="about" data-sec="about"><svg viewBox="0 0 24 24"><path d="M6 15 7.5 7"/><path d="M10.5 18 12.5 5"/><path d="M15 16.5 16.5 7"/><path d="M19 13l.7-4"/></svg><span data-en="Brand">브랜드</span></a>
+  <a href="#" data-go="find" data-sec="find"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span data-en="Headphones">헤드폰</span></a>
+  <a href="#" data-go="news" data-sec="news"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span data-en="Journal">저널</span></a>
+  <a href="#" data-go="comm" data-sec="comm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.6a4.5 4.5 0 0 1 5.5 4.4"/></svg><span data-en="Community">커뮤니티</span></a>
+</nav>
+
+<!-- 메인 비주얼 -->
+<section class="hero" id="hero">
+  <div class="hero-stage">
+    <div class="hero-box" aria-hidden="true">
+      <video class="hero-vid" muted loop playsinline preload="none"></video>
+    </div>
+    <div class="hero-cam" aria-hidden="true">
+      <picture><source media="(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)" srcset="img/hero.jpg"><img class="hero-bg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></picture>
+      <picture><source media="(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)" srcset="img/hero-led.jpg"><img class="hero-led" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></picture>
+    </div>
+    <div class="hero-shade"></div>
+    <svg class="hero-mask" aria-hidden="true">
+      <defs><mask id="heroWin" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <g id="heroBars" stroke="#000" stroke-linecap="round" stroke-width="7"><line x1="-19.25" y1="-7" x2="-15.45" y2="11"/><line x1="-9.45" y1="-19" x2="-4.25" y2="19"/><line x1="4.15" y1="-17" x2="7.65" y2="11"/><line x1="17.55" y1="-11" x2="19.25" y2="1"/></g>
+      </mask></defs>
+      <rect id="heroCover" width="100%" height="100%" fill="#16110d" mask="url(#heroWin)" opacity="0"/>
+    </svg>
+    <p class="hero-tag" aria-hidden="true">YOUR SOUND.<em>YOUR WORLD.</em></p>
+    <div class="hero-copy">
+      <h1 data-en="&lt;b&gt;Everyday,&lt;/b&gt;&lt;span&gt;New Rhythm&lt;/span&gt;"><b>일상속</b><span>새로운 리듬</span></h1>
+      <p data-en="A moment all about you, with WAVE.">온전히 나에게 집중하는 순간, WAVE와 함께.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about"><div class="about-stage">
+  <p class="hero-tag about-tag" aria-hidden="true">YOUR SOUND.<em>YOUR WORLD.</em></p>
+  <div class="txt">
+    <h2 class="h2" data-en="Beyond listening,&lt;br&gt;a time to feel yourself.">듣는 것을 넘어,<br>나를 느끼는 시간.</h2>
+    <p class="body" data-en="When the music flows,&lt;br&gt;an ordinary day becomes special.">음악이 흐르는 순간,<br>평범한 하루가 특별해집니다.</p>
+  </div>
+  <figure>
+    <img src="img/about.jpg" loading="lazy" decoding="async" alt="헤드폰을 쓴 여성">
+    <video class="about-vid" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="about-shade"></div>
+    <svg class="about-mask" aria-hidden="true"><defs><mask id="aboutWin" maskUnits="userSpaceOnUse" x="-2%" y="-2%" width="104%" height="104%"><rect x="-2%" y="-2%" width="104%" height="104%" fill="#fff"/>
+      <g id="aboutBars" stroke="#000" stroke-linecap="round" stroke-width="8"><line x1="-19.25" y1="-7" x2="-15.45" y2="11"/><line x1="-9.45" y1="-19" x2="-4.25" y2="19"/><line x1="4.15" y1="-17" x2="7.65" y2="11"/><line x1="17.55" y1="-11" x2="19.25" y2="1"/></g></mask></defs>
+      <rect id="aboutCover" x="-2%" y="-2%" width="104%" height="104%" fill="#16110d" mask="url(#aboutWin)"/></svg>
+  </figure>
+</div></section>
+
+<!-- 아이콘 메뉴 + 배너: PC에서는 ABOUT 영상 위로 커튼처럼 올라와 덮음(스포티파이 '수백만 명의 리스너' 구간처럼) -->
+<div class="meet">
+<div class="meet-head">
+  <h2 data-en="Meet your first WAVE.">당신의 첫 번째 WAVE를 만나보세요.</h2>
+  <p class="meet-sub" data-en="Colors that suit you, sounds you want to keep.">취향을 닮은 컬러 담고싶은 사운드</p>
+</div>
+<!-- 아이콘 메뉴 -->
+<section class="quick">
+  <a href="#" class="q-hp" data-go="find"><i class="ic"><img src="img/icon1.png" alt=""></i><span data-en="Headphones">헤드폰</span></a>
+  <a href="#" class="q-disc" data-go="nc3"><i class="ic"><img src="img/icon2.png" alt=""></i><span data-en="My Style">나만의 스타일</span></a>
+  <a href="#" class="q-radio" data-go="about"><i class="ic"><img src="img/icon3.png" alt=""></i><span data-en="Brand Story">브랜드스토리</span></a>
+  <a href="#" class="q-note" data-go="comm"><i class="ic"><img src="img/icon4.png" alt=""><b>♪</b><b>♫</b></i><span data-en="WAVE Moments">WAVE 모먼트</span></a>
+</section>
+
+</div>
+
+<!-- FIND YOUR SOUND -->
+<section class="find">
+  <div class="find-pin"><div class="find-stage">
+  <div class="sec-head"><div><h2 class="h2 rise" data-en="Your Taste, Your Sound">취향대로, 나만의 사운드</h2><p class="sec-sub rise" data-en="Find the color and sound that feel like you among four WAVEs.">네 가지 WAVE 중 나를 닮은 컬러와 사운드를 찾아보세요.</p></div></div>
+  <!-- 둥근 카드 4장: 마우스를 올리면 오려 낸 헤드셋이 떠오르며 마우스를 따라 입체로 기울어짐, 누르면 그 카드가 가로로 펼쳐져 설명이 나옴. 모바일은 옆으로 밀어 넘김 -->
+  <div class="pcards">
+    <article class="pcard" tabindex="0" style="--c1:#cfc0e9;--c2:#b3a3d1;--fg:#2a2233;--sw:#e9dcc0;--icon-filter:none" aria-label="Daily Cream 자세히">
+      <span class="pc-num">01 <i>/ 04</i></span>
+      <div class="pc-stage"><i class="pc-shadow"></i><img class="pc-hp" src="img/cut1.webp?v=2" loading="lazy" decoding="async" alt="Daily Cream 헤드폰"></div>
+      <div class="pc-name"><span class="f-tag">EVERYDAY COLOR</span><h3>Daily Cream</h3></div>
+      <div class="pc-more">
+        <p data-en="Soft color, a rhythm like me.&lt;br&gt;The headphones you reach for every day.">부드러운 컬러, 나를 닮은 리듬.<br>매일 손이 가는 데일리 헤드폰.</p>
+        <div class="f-foot"><span class="f-color"><i></i><b data-en="Cream Beige">크림 베이지</b></span><a href="#" class="f-btn"><b data-en="View details">자세히 보기</b> <img src="img/arrow-round.png" alt=""></a></div>
+      </div>
+    </article>
+    <article class="pcard" tabindex="0" style="--c1:#f3cfdd;--c2:#e6b9c6;--fg:#33232a;--sw:#d9dadd;--icon-filter:none" aria-label="Silver Mood 자세히">
+      <span class="pc-num">02 <i>/ 04</i></span>
+      <div class="pc-stage"><i class="pc-shadow"></i><img class="pc-hp" src="img/cut2.webp?v=2" loading="lazy" decoding="async" alt="Silver Mood 헤드폰"></div>
+      <div class="pc-name"><span class="f-tag">SOFT &amp; SIMPLE</span><h3>Silver Mood</h3></div>
+      <div class="pc-more">
+        <p data-en="My day, filled with a light mood.&lt;br&gt;The minimal presence of clean silver.">가벼운 무드로 채우는 나의 일상.<br>담백한 실버의 미니멀한 존재감.</p>
+        <div class="f-foot"><span class="f-color"><i></i><b data-en="Silver Gray">실버 그레이</b></span><a href="#" class="f-btn"><b data-en="View details">자세히 보기</b> <img src="img/arrow-round.png" alt=""></a></div>
+      </div>
+    </article>
+    <article class="pcard" tabindex="0" style="--c1:#fdd21c;--c2:#eab300;--fg:#2b2206;--sw:#2a211b;--icon-filter:none" aria-label="Midnight Brown 자세히">
+      <span class="pc-num">03 <i>/ 04</i></span>
+      <div class="pc-stage"><i class="pc-shadow"></i><img class="pc-hp" src="img/cut3.webp?v=2" loading="lazy" decoding="async" alt="Midnight Brown 헤드폰"></div>
+      <div class="pc-name"><span class="f-tag">DAILY ESSENTIAL</span><h3>Midnight Brown</h3></div>
+      <div class="pc-more">
+        <p data-en="In any moment, music that feels like me.&lt;br&gt;The calm mood of deep brown.">어떤 순간에도, 음악은 나답게.<br>깊은 브라운이 주는 차분한 무드.</p>
+        <div class="f-foot"><span class="f-color"><i></i><b data-en="Midnight Brown">미드나이트 브라운</b></span><a href="#" class="f-btn"><b data-en="View details">자세히 보기</b> <img src="img/arrow-round.png" alt=""></a></div>
+      </div>
+    </article>
+    <article class="pcard" tabindex="0" style="--c1:#8e2428;--c2:#4a0609;--fg:#fbefef;--sw:#111;--icon-filter:invert(1)" aria-label="Studio Black 자세히">
+      <span class="pc-num">04 <i>/ 04</i></span>
+      <div class="pc-stage"><i class="pc-shadow"></i><img class="pc-hp" src="img/cut4.webp?v=2" loading="lazy" decoding="async" alt="Studio Black 헤드폰"></div>
+      <div class="pc-name"><span class="f-tag">THE ORIGINAL</span><h3>Studio Black</h3></div>
+      <div class="pc-more">
+        <p data-en="Deep black, a bold presence.&lt;br&gt;The original that started WAVE.">깊이 있는 블랙, 선명한 존재감.<br>WAVE의 시작이 된 오리지널.</p>
+        <div class="f-foot"><span class="f-color"><i></i><b data-en="Studio Black">스튜디오 블랙</b></span><a href="#" class="f-btn"><b data-en="View details">자세히 보기</b> <img src="img/arrow-round.png" alt=""></a></div>
+      </div>
+    </article>
+  </div>
+</div></div>
+</section>
+
+<!-- EXPERIENCE -->
+<!-- NEWS & JOURNAL -->
+<section class="news">
+<div class="news-pin"><div class="news-stage">
+  <div class="sec-head">
+    <div><h2 class="h2 rise" data-en="Discover a New Rhythm">새로운 리듬을 만나보세요</h2><p class="sec-sub rise" data-en="From new colors to choosing your headphones, WAVE has it covered.">새로운 컬러 소식부터 헤드폰 고르는 법까지, WAVE가 전해드려요.</p></div>
+  </div>
+  <!-- 스포티파이 '취향은 넓게, 팬심은 깊게'처럼: 카드가 화면 가운데에 멈추고, 다음 카드가 아래에서 올라와 덮으면 앞 카드는 살짝 작아지며 뒤로 쌓임 -->
+  <div class="ncards">
+    <a href="#" class="ncard" style="--nc:#3a0a35;--gc:#ffa3d6;--gc2:#7d5bff;--gx:21%;--gy:38%">
+      <div class="nc-media"><img src="img/newsx1.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx1-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-txt">
+        <p class="nc-meta"><span class="chip" data-en="Collection">컬렉션</span><span class="code">01 — COLOR</span></p>
+        <h3 data-en="New colors&lt;br&gt;that match your taste">취향을 닮은<br>새로운 컬러</h3>
+      </div>
+    </a>
+    <a href="#" class="ncard" style="--nc:#0a1f4a;--gc:#ffab6b;--gc2:#4fc3ff;--gx:24%;--gy:46%">
+      <div class="nc-media"><img src="img/newsx2.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx2-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-txt">
+        <p class="nc-meta"><span class="chip" data-en="Story">스토리</span><span class="code">02 — LIFESTYLE</span></p>
+        <h3 data-en="Time of my own,&lt;br&gt;filled with music">음악으로 채우는<br>나만의 시간</h3>
+      </div>
+    </a>
+    <a href="#" class="ncard" style="--nc:#071070;--gc:#b8ff2e;--gc2:#2a3dff;--gx:26%;--gy:52%">
+      <div class="nc-media"><img src="img/newsx3.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx3-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-txt">
+        <p class="nc-meta"><span class="chip" data-en="Guide">가이드</span><span class="code">03 — YOUR PICK</span></p>
+        <h3 data-en="Finding headphones&lt;br&gt;for my style">내 스타일에 맞는<br>헤드폰 고르기</h3>
+      </div>
+    </a>
+  </div>
+</div></div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="comm">
+<div class="comm-pin"><div class="comm-stage">
+  <div class="sec-head">
+    <div><h2 class="h2 rise" data-en="Different moments, different rhythms.">서로 다른 순간, 서로 다른 리듬.</h2><p class="sec-sub rise" data-en="From the morning commute to a late-night run, WAVE in every moment.">출근길부터 한밤의 러닝까지, 각자의 순간에 흐르는 WAVE.</p></div>
+  </div>
+  <div class="comm-list">
+    <a href="#"><img src="img/comm1.jpg?v=2" loading="lazy" decoding="async" alt=""></a>
+    <a href="#"><img src="img/comm2.jpg?v=2" loading="lazy" decoding="async" alt=""></a>
+    <a href="#"><img src="img/comm3.jpg?v=2" loading="lazy" decoding="async" alt=""></a>
+    <a href="#"><img src="img/comm4.jpg?v=2" loading="lazy" decoding="async" alt=""></a>
+  </div>
+</div></div>
+</section>
+
+<!-- 마무리 문구 (스포티파이 '모든 순간, 음악과 함께'처럼 맨 마지막 한 줄) -->
+<section class="outro"><div class="outro-in">
+  <h2 class="outro-title rise" data-en="Every moment, in your own rhythm.">모든 순간을 나만의 리듬으로.</h2>
+  <p class="sec-sub rise" data-en="The sound that fits your day best, WAVE.">당신의 하루에 가장 잘 어울리는 소리, WAVE.</p>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <img class="flogo" src="img/logo-footer.png" loading="lazy" decoding="async" alt="WAVE YOUR SOUND. YOUR WORLD.">
+  <div class="fcols">
+    <div class="fcol"><h5 data-en="Brand">브랜드</h5><ul><li><a href="#" data-en="About">브랜드소개</a></li><li><a href="#" data-en="Our Story">브랜드스토리</a></li><li><a href="#" data-en="Sustainability">지속가능성</a></li></ul></div>
+    <div class="fcol"><h5 data-en="Products">제품</h5><ul><li><a href="#" data-en="Headsets">헤드셋</a></li><li><a href="#" data-en="Collection">컬렉션</a></li><li><a href="#" data-en="Accessories">악세사리</a></li></ul></div>
+    <div class="fcol"><h5 data-en="Support">고객지원</h5><ul><li><a href="#" data-en="How to Use">이용안내</a></li><li><a href="#" data-en="Contact">문의하기</a></li><li><a href="#" data-en="FAQ">자주묻는질문</a></li></ul></div>
+    <div class="fjoin"><h5 data-en="Join WAVE">WAVE와 함께 하세요</h5><p data-en="Every moment with music, made more special.">음악이 있는 모든순간, 더 특별하게.</p>
+      <div class="sns">
+        <a href="#" class="yt" aria-label="유튜브"><img src="img/sns-youtube.png" alt=""></a>
+        <a href="#" class="fb" aria-label="페이스북"><img src="img/sns-facebook.png" alt=""></a>
+        <a href="#" class="ig" aria-label="인스타그램"><img src="img/sns-instagram.png" alt=""></a>
+        <a href="#" class="sp" aria-label="스포티파이"><img src="img/sns-spotify.png" alt=""></a>
+      </div>
+    </div>
+  </div>
+  <div class="fbottom"><a href="#" data-en="Privacy Policy">개인정보처리방침</a><a href="#" data-en="Terms of Use">이용약관</a><a href="#" data-en="Sitemap">사이트맵</a><span class="copy">© 2026 WAVE. All rights reserved.</span></div>
+</footer>
+
+</div>
+<button type="button" class="to-top" aria-label="맨 위로 가기">
+  <svg class="tt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="tt-track" cx="24" cy="24" r="22"/><circle class="tt-prog" cx="24" cy="24" r="22"/></svg>
+  <span class="tt-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></span>
+</button>
+<script>
+  // 스크롤바 폭 보정: 윈도우(또는 '스크롤바 항상 보기' 맥)에서는 스크롤바가 화면 폭을 차지하므로
+  // 그만큼 빼고 비율을 계산 → 어떤 PC에서도 오른쪽이 잘리지 않고 같은 비율로 보임
+  (function () {
+    var root = document.documentElement;
+    function setSbw() {
+      var s = window.innerWidth - root.clientWidth;
+      root.style.setProperty('--sbw', (s > 0 ? s : 0) + 'px');
+    }
+    setSbw();
+    window.addEventListener('resize', setSbw);
+    if (window.ResizeObserver) new ResizeObserver(setSbw).observe(root);
+  })();
+
+  // 사진 다시 불러오기: 인터넷/미리보기 서버가 잠깐 끊겨 사진·아이콘이 빠지면 1초 뒤 최대 2번 자동 재시도
+  (function () {
+    function retry(img) {
+      var n = +(img.dataset.retry || 0);
+      if (n >= 2) return;
+      img.dataset.retry = n + 1;
+      setTimeout(function () {
+        var url = (img.currentSrc || img.src).split('?')[0] + '?r=' + Date.now();
+        var src = img.parentElement && img.parentElement.tagName === 'PICTURE' && img.parentElement.querySelector('source');
+        if (src && img.currentSrc && img.currentSrc.indexOf(src.getAttribute('srcset')) > -1) src.srcset = url;
+        else img.src = url;
+      }, 1000 * (n + 1));
+    }
+    document.querySelectorAll('img').forEach(function (img) {
+      img.addEventListener('error', function () { retry(img); });
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('loading') !== 'lazy') retry(img);
+    });
+  })();
+
+  // 페이지 전환 끄기: 링크를 눌러도 이동하지 않음 (호버/모션만 동작)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a) e.preventDefault();
+  });
+
+  // 메뉴·로고·아이콘 메뉴 → 해당 섹션으로 부드럽게 이동 (페이지 이동 없이 같은 페이지 안에서 스크롤)
+  (function () {
+    var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var hd = document.getElementById('hd');
+    function top(el) {   // 고정(sticky) 상태와 관계없이 원래 위치를 잼
+      var s = el.style.position, t; el.style.position = 'static'; t = el.getBoundingClientRect().top + scrollY; el.style.position = s; return t;
+    }
+    function off() { return getComputedStyle(hd).position === 'sticky' || getComputedStyle(hd).position === 'fixed' ? hd.offsetHeight : 0; }
+    function where(k) {
+      var q = function (s) { return document.querySelector(s); };
+      if (k === 'top') return 0;
+      if (k === 'about') {
+        var a = q('.about');
+        if (mobile.matches && !still.matches) return top(a);   // 모바일: 헤더가 투명하므로 영상이 화면 맨 위부터 꽉 차게
+        if (mobile.matches || still.matches) return top(a) - off();
+        var H = q('.about-stage').offsetHeight;
+        return top(a) + (a.offsetHeight - H - innerHeight) * .93;   // 영상이 열리고 문구가 다 올라온 지점
+      }
+      if (k === 'meet') return top(q('.meet')) - off() + (mobile.matches ? 0 : innerHeight * .15);
+      if (k === 'find') return mobile.matches && !still.matches ? wavY(q('.find-pin'), 0, 4) : top(q('.find-pin') || q('.find')) - off();
+      if (/^pc\d$/.test(k)) {
+        var i = +k[2] - 1, pin = q('.find-pin'), card = document.querySelectorAll('.pcard')[i];
+        if (mobile.matches && !still.matches) return wavY(pin, i, 4);   // 모바일: 그 카드가 다 올라온 위치
+        if (still.matches) {
+          var w = q('.pcards'); w.scrollTo({ left: card.offsetLeft - w.offsetLeft - 20, behavior: 'smooth' });
+          if (!mobile.matches) card.click();
+          return top(q('.find')) - off();
+        }
+        return top(pin) + (pin.offsetHeight - innerHeight) * (i + 1.5) / 5;
+      }
+      if (k === 'news') return !still.matches ? wavY(q('.news-pin'), 0, 3) : top(q('.news')) - off();
+      if (/^nc\d$/.test(k)) {
+        var n = document.querySelectorAll('.ncard')[+k[2] - 1];
+        if (!still.matches) return wavY(q('.news-pin'), +k[2] - 1, 3);
+        return top(n) - (parseFloat(getComputedStyle(n).top) || 0);
+      }
+      if (k === 'comm') {   // 고정 구간 안: 모바일은 사진 4장이 다 떠오른 지점(사용자 요청), PC는 섹션이 화면 가운데 멈춘 지점
+        if (still.matches) return top(q('.comm')) - off();
+        var cp = q('.comm-pin'), clen = cp.offsetHeight - cp.firstElementChild.offsetHeight;
+        return top(cp) + clen * (mobile.matches ? .06 : .12);
+      }
+      if (k === 'footer') return document.documentElement.scrollHeight;
+      return null;
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-go]'); if (!a) return;
+      var y = where(a.dataset.go); if (y == null) return;
+      document.body.classList.remove('menu-open');
+      hd.classList.remove('open'); document.body.classList.remove('mega-open');
+      hd.querySelectorAll('.gnb > li').forEach(function (x) { x.classList.remove('on'); });
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      scrollTo({ top: Math.max(0, y), behavior: still.matches ? 'auto' : 'smooth' });
+    });
+  })();
+
+  // 언어 바꾸기 (KR ↔ EN): data-en 문구로 바꾸고, 다시 누르면 한국어로. 선택은 기억해 둠
+  (function () {
+    var btn = document.querySelector('.util .kr'); if (!btn) return;
+    var box = btn.parentNode, opts = box.querySelectorAll('.lang-menu [data-lang]');
+    var els = document.querySelectorAll('[data-en]'), lis = document.querySelectorAll('.gnb > li');
+    var mT = document.querySelector('.mega-title strong'), mD = document.querySelector('.mega-title span');
+    els.forEach(function (el) { el.dataset.ko = el.innerHTML; });
+    lis.forEach(function (li) { li.dataset.koTitle = li.dataset.title; li.dataset.koDesc = li.dataset.desc; });
+    function set(lang) {
+      var en = lang === 'en';
+      document.documentElement.lang = en ? 'en' : 'ko';
+      els.forEach(function (el) { el.innerHTML = en ? el.dataset.en : el.dataset.ko; });
+      lis.forEach(function (li) { li.dataset.title = en ? li.dataset.enTitle : li.dataset.koTitle; li.dataset.desc = en ? li.dataset.enDesc : li.dataset.koDesc; });
+      var on = document.querySelector('.gnb > li.on') || lis[0];
+      if (on) { mT.innerHTML = on.dataset.title; mD.innerHTML = on.dataset.desc; }
+      btn.querySelector('b').textContent = en ? 'EN' : 'KR';
+      opts.forEach(function (o) { o.setAttribute('aria-checked', o.dataset.lang === (en ? 'en' : 'ko')); });
+      try { localStorage.setItem('wave-lang', lang); } catch (e) {}
+    }
+    var oy = 0;
+    function open(v) { box.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); oy = scrollY; }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); open(!box.classList.contains('open')); });
+    opts.forEach(function (o) { o.addEventListener('click', function (e) { e.stopPropagation(); set(o.dataset.lang); open(false); }); });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    addEventListener('scroll', function () { if (box.classList.contains('open') && Math.abs(scrollY - oy) > 60) open(false); }, { passive: true });   // 조금 흔들리는 정도는 무시
+    var saved = null; try { saved = localStorage.getItem('wave-lang'); } catch (e) {}
+    set(saved === 'en' ? 'en' : 'ko');
+  })();
+
+  // 아이콘 메뉴: 마우스를 안 올려도 화면에 보이는 동안 아이콘 5개가 차례로 한 번씩 움직임(호버 모션과 같은 것). 마우스를 올린 아이콘은 그대로 호버 모션
+  (function () {
+    var q = document.querySelector('.quick'); if (!q || !('IntersectionObserver' in window)) return;
+    var items = [].slice.call(q.querySelectorAll('a')), i = 0, timer = 0, hold = 520;   // 아이콘 하나당 0.52초 ('더 빨리' 피드백: 1.7 → 0.85 → 0.52초)
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function step() {
+      items.forEach(function (a) { a.classList.remove('go'); });
+      var a = items[i % items.length]; i++;
+      if (!a.matches(':hover')) a.classList.add('go');
+      timer = setTimeout(step, hold);
+    }
+    var shown = false;
+    new IntersectionObserver(function (e) {
+      var vis = e[e.length - 1].isIntersecting; if (vis === shown) return; shown = vis;   // 보임/안 보임이 바뀔 때만 시작·정지
+      clearTimeout(timer); items.forEach(function (a) { a.classList.remove('go'); });
+      if (vis && !still.matches && !q.matches(':hover')) { i = 0; timer = setTimeout(step, 200); }
+    }, { threshold: .6 }).observe(q);
+    q.addEventListener('mouseenter', function () { clearTimeout(timer); items.forEach(function (a) { a.classList.remove('go'); }); });
+    q.addEventListener('mouseleave', function () { clearTimeout(timer); if (shown && !still.matches) timer = setTimeout(step, 400); });
+  })();
+
+  // 헤더 메가 메뉴 (데스크톱)
+  var hd = document.getElementById('hd');
+  var items = hd.querySelectorAll('.gnb > li');
+  var mTitle = hd.querySelector('.mega-title strong');
+  var mDesc = hd.querySelector('.mega-title span');
+  var closeTimer;
+  function openMega(li) {
+    clearTimeout(closeTimer);
+    hd.classList.add('open');
+    document.body.classList.add('mega-open');
+    items.forEach(function (x) { x.classList.toggle('on', x === li); });
+    mTitle.innerHTML = li.dataset.title;
+    mDesc.innerHTML = li.dataset.desc;
+  }
+  function closeMega() {
+    closeTimer = setTimeout(function () {
+      hd.classList.remove('open');
+      document.body.classList.remove('mega-open');
+      items.forEach(function (x) { x.classList.remove('on'); });
+    }, 120);
+  }
+  items.forEach(function (li) {
+    li.addEventListener('mouseenter', function () { openMega(li); });
+    li.querySelector('.gnb-a').addEventListener('focus', function () { openMega(li); });
+  });
+  hd.addEventListener('mouseleave', closeMega);
+  hd.querySelector('.util').addEventListener('mouseenter', closeMega);
+  hd.querySelector('.logo').addEventListener('mouseenter', closeMega);
+  hd.querySelector('.mega').addEventListener('mouseenter', function () { clearTimeout(closeTimer); });
+
+  // 모바일 메뉴
+  document.querySelector('.menu-btn').addEventListener('click', function () {
+    document.body.classList.toggle('menu-open');
+  });
+  document.querySelectorAll('.m-head').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.parentElement, was = g.classList.contains('on');
+      document.querySelectorAll('.m-group').forEach(function (x) { x.classList.remove('on'); });
+      if (!was) g.classList.add('on');
+    });
+  });
+
+  // 모바일 고정 카드 넘기기: 화면에 멈춘 틀(pin) 안에서 다음 카드가 아래에서 올라와 앞 카드를 덮음, 앞 카드는 0.92배로 작아짐
+  function wavStack(pin, cards) {
+    var stage = pin.firstElementChild, N = cards.length, H = stage.offsetHeight;
+    var r = pin.getBoundingClientRect(), len = pin.offsetHeight - H;
+    var p = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
+    var q = Math.min(1, Math.max(0, (p - .08) / .84)) * (N - 1), cur = 0;   // 처음·끝에 잠깐 머묾
+    var t = cards.map(function (c, i) { return i === 0 ? 1 : Math.min(1, Math.max(0, (q - (i - 1)) / .6)); });   // 카드는 구간의 앞 60% 동안 올라오고, 나머지 40%는 다 올라온 채 머묾
+    cards.forEach(function (c, i) {
+      var tn = t[i + 1] || 0, ease = 1 - Math.pow(1 - t[i], 3);
+      c.style.transform = 'translate3d(0,' + ((1 - ease) * H).toFixed(1) + 'px,0) scale(' + (1 - .08 * tn).toFixed(4) + ')';
+      if (t[i] >= .5) cur = i;
+    });
+    return cur;
+  }
+  function wavY(pin, i, N) {   // i번째 카드가 다 올라온 스크롤 위치
+    var s = pin.style.position; var y0 = pin.getBoundingClientRect().top + scrollY;
+    var len = pin.offsetHeight - pin.firstElementChild.offsetHeight;
+    return y0 + len * (.08 + .84 * Math.min(N - 1, i === 0 ? 0 : i - 1 + .65) / (N - 1));
+  }
+  window.wavY = wavY; window.wavStack = wavStack;
+
+  // 취향대로, 나만의 사운드(PC): 마우스를 따라 헤드셋이 입체로 기울어짐 / 스크롤하면 카드가 1→2→3→4 차례로 펼쳐짐(누르면 그 카드 위치로 이동)
+  (function () {
+    var wrap = document.querySelector('.pcards'); if (!wrap) return;
+    var pin = document.querySelector('.find-pin');
+    var cards = [].slice.call(wrap.querySelectorAll('.pcard')), N = cards.length;
+    var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var cur = -1, tick = false;
+    function show(k) {   // k=0: 모두 접힘, k=1~4: 그 카드 펼침
+      if (k === cur) return; cur = k;
+      cards.forEach(function (o, i) { o.classList.toggle('on', i === k - 1); });
+      wrap.classList.toggle('open', k > 0);
+    }
+    function pinned() { return !mobile.matches && !still.matches && pin; }
+    var stacked = false;
+    function mobileStack() {   // 모바일: 섹션이 멈춘 채 카드가 그 자리에서 넘어감
+      show(0); stacked = true;
+      if (still.matches || !pin) { cards.forEach(function (c) { c.style.transform = ''; }); return; }
+      wavStack(pin, cards);
+    }
+    function update() {
+      tick = false;
+      if (mobile.matches) { mobileStack(); return; }
+      if (stacked) { stacked = false; cards.forEach(function (c) { c.style.transform = ''; }); }
+      if (!pinned()) return;
+      var r = pin.getBoundingClientRect(), len = r.height - innerHeight;
+      var p = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
+      show(Math.min(N, Math.floor(p * (N + 1))));
+    }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    mobile.addEventListener && mobile.addEventListener('change', function () { cur = -1; update(); });
+    cards.forEach(function (c, i) {
+      c.addEventListener('mousemove', function (e) {
+        if (mobile.matches || still.matches) return;
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        var k = c.classList.contains('on') ? 12 : 18;   // 펼친 카드는 조금 덜 기울임
+        c.style.setProperty('--rx', (x * k).toFixed(2) + 'deg');
+        c.style.setProperty('--ry', (-y * k).toFixed(2) + 'deg');
+        c.classList.add('moving');
+      });
+      c.addEventListener('mouseleave', function () { c.classList.remove('moving'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+      function go(e) {
+        if (mobile.matches) return;
+        if (e && e.target.closest('a')) return;
+        if (pinned()) {   // 그 카드가 펼쳐지는 스크롤 위치로 부드럽게 이동
+          var r = pin.getBoundingClientRect(), len = r.height - innerHeight;
+          scrollTo({ top: scrollY + r.top + len * (i + 1.5) / (N + 1), behavior: 'smooth' });
+        } else { show(c.classList.contains('on') ? 0 : i + 1); }   // 움직임 줄이기: 누르면 펼침/다시 누르면 접힘
+      }
+      c.addEventListener('click', go);
+      c.addEventListener('keydown', function (e) { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    update();
+  })();
+
+  // NEWS 카드 쌓기: 다음 카드가 올라와 덮을수록 앞 카드가 작아짐(스포티파이 '취향은 넓게'와 같은 모션)
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll('.ncard')); if (!cards.length) return;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var mob = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var npin = document.querySelector('.news-pin');
+    var ticking = false;
+    function update() {
+      ticking = false;
+      if (still.matches) { cards.forEach(function (c) { c.style.transform = ''; }); light(); return; }
+      if (npin) {   // PC·모바일: 섹션이 멈춘 채 카드가 그 자리에서 넘어감, 맨 앞 카드에만 조명
+        var k = wavStack(npin, cards);
+        cards.forEach(function (o, j) { o.classList.toggle('lit', j === k); });
+        return;
+      }
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i], next = cards[i + 1], p = 0;
+        if (next) {
+          var stick = parseFloat(getComputedStyle(c).top) || 0;
+          var d = next.getBoundingClientRect().top - stick;
+          p = Math.max(0, Math.min(1, 1 - d / c.offsetHeight));   // 다음 카드가 앞 카드에 겹치기 시작할 때부터 작아짐
+        }
+        c.style.transform = p ? 'scale(' + (1 - .08 * p).toFixed(4) + ')' : '';
+      }
+      light();
+    }
+    // 지금 맨 앞에 있는 카드에만 조명이 켜짐(다음 카드가 올라오면 앞 카드는 꺼지고 새 카드가 깜빡이며 켜짐)
+    function light() {
+      var k = -1;
+      for (var j = 0; j < cards.length; j++) { var t = cards[j].getBoundingClientRect(); if (t.top < innerHeight * .55 && t.bottom > innerHeight * .3) k = j; }
+      cards.forEach(function (o, j) { o.classList.toggle('lit', j === k); });
+    }
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    update();
+  })();
+
+  // 제목 등장 모션
+  (function () {
+    var els = document.querySelectorAll('.rise'); if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
+    els.forEach(function (e) { if (!e.closest('.outro')) io.observe(e); });
+  })();
+
+  // 마무리 문구: 화면 가운데에 멈춘 '뒤에' 천천히 올라옴(사용자 피드백 '모션이 없다' — 예전엔 올라오는 도중에 이미 끝나 버렸음). 위로 다시 올리면 다음에 또 재생
+  (function () {
+    var o = document.querySelector('.outro'); if (!o) return;
+    var els = o.querySelectorAll('.rise'), tick = false;
+    function upd() {
+      tick = false;
+      var t = o.getBoundingClientRect().top;
+      if (t <= innerHeight * .05) els.forEach(function (e) { e.classList.add('in'); });
+      else if (t > innerHeight * .6) els.forEach(function (e) { e.classList.remove('in'); });
+    }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  })();
+
+  // 모바일 헤더: '당신의 첫 번째 WAVE' 카드가 헤더까지 올라오면 어두운 배경, 그 전(히어로·ABOUT)은 투명
+  (function () {
+    var hd = document.getElementById('hd'), meet = document.querySelector('.meet'); if (!hd || !meet) return;
+    var tick = false;
+    function upd() { tick = false; hd.classList.toggle('solid', meet.getBoundingClientRect().top <= hd.offsetHeight); }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd); upd();
+  })();
+
+  // 모바일 커뮤니티: 섹션이 멈춘 채 스크롤하면 사진이 1→4 차례로 아래에서 떠오름
+  // '확확 나온다' 피드백 → 사진마다 긴 구간에 걸쳐 겹치며 나오고, 스크롤 값을 바로 쓰지 않고 부드럽게 따라가게(관성)
+  // 메뉴(커뮤니티)로 왔을 땐 모션 없이 4장이 이미 다 보임 → 섹션 위로 벗어나면 다시 평소대로
+  var commShow = false;
+  (function () {
+    var pin = document.querySelector('.comm-pin'); if (!pin) return;
+    var ph = [].slice.call(pin.querySelectorAll('.comm-list a')), cur = ph.map(function () { return 0; }), raf = 0;
+    var mob = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function goal(i, p) {   // 사진 i의 목표 진행도: 시작을 .13씩 늦추고 각자 .4 구간 동안 천천히
+      var t = Math.min(1, Math.max(0, (p - (.04 + i * .13)) / .4));
+      return t * t * (3 - 2 * t);
+    }
+    function paint(a, v) {
+      a.style.opacity = v.toFixed(3);
+      a.style.transform = 'translateY(' + ((1 - v) * 56).toFixed(1) + 'px) scale(' + (.95 + .05 * v).toFixed(4) + ')';
+    }
+    function frame() {
+      raf = 0;
+      if (!mob.matches || still.matches) { ph.forEach(function (a) { a.style.opacity = ''; a.style.transform = ''; }); return; }
+      var st = pin.firstElementChild, r = pin.getBoundingClientRect(), len = pin.offsetHeight - st.offsetHeight;
+      var p = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
+      if (commShow === 'go' && r.top <= innerHeight * .5) commShow = 'here';      // 메뉴로 도착
+      if (commShow === 'here' && r.top > innerHeight * .5) commShow = false;      // 그 뒤 섹션 위로 벗어나면 다음엔 다시 모션
+      var moving = false;
+      ph.forEach(function (a, i) {
+        var g = commShow ? 1 : goal(i, p);
+        cur[i] = commShow ? 1 : cur[i] + (g - cur[i]) * .09;
+        if (Math.abs(g - cur[i]) < .002) cur[i] = g; else moving = true;
+        paint(a, cur[i]);
+      });
+      if (moving) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+    window.commShowAll = function () { commShow = 'go'; cur = ph.map(function () { return 1; }); kick(); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick); frame();
+  })();
+
+  // PC 커뮤니티 사진 등장: 사진 줄이 화면에 30% 들어오면 재생(메뉴로 왔을 땐 모션 없이 바로 보임)
+  (function () {
+    var l = document.querySelector('.comm-list'); if (!l) return;
+    if (!('IntersectionObserver' in window)) { l.classList.add('in'); return; }
+    var tm = 0;
+    var io = new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      if (e.isIntersecting && e.intersectionRatio >= .3) {
+        if (l.classList.contains('in')) return;
+        l.classList.add('enter', 'in'); clearTimeout(tm);
+        tm = setTimeout(function () { l.classList.remove('enter'); }, 3000);   // 끝나면 원래 호버 속도로
+      } else if (!e.isIntersecting && e.boundingClientRect.top > 0) {
+        l.classList.remove('in', 'enter', 'now');   // 화면 아래로 완전히 벗어나면 초기화 → 다시 내려올 때 또 재생
+      }
+    }, { threshold: [0, .3] });
+    io.observe(l);
+    document.addEventListener('click', function (e) {   // 메뉴 '커뮤니티'·'WAVE 모먼트' 등으로 이동할 때
+      if (!e.target.closest('[data-go="comm"]')) return;
+      l.classList.add('now', 'in'); l.classList.remove('enter');
+      if (window.commShowAll) window.commShowAll();
+    }, true);
+  })();
+
+  // 하단 내비: 지금 화면 가운데에 걸친 섹션의 버튼을 주황으로
+  (function () {
+    var bn = document.querySelector('.bnav'); if (!bn) return;
+    var items = [].slice.call(bn.querySelectorAll('a')), tick = false;
+    var secs = items.map(function (a) { return document.querySelector('.' + a.dataset.sec); });
+    var meet = document.querySelector('.meet');
+    function upd() {
+      tick = false; if (!bn.offsetHeight) return;
+      var mid = innerHeight * .45, k = 0;
+      secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= mid) k = i; });
+      if (k === 1 && meet && meet.getBoundingClientRect().top <= mid) k = 2;   // 아이콘 메뉴~취향대로는 '헤드폰'
+      items.forEach(function (a, i) { a.classList.toggle('on', i === k); });
+    }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd); upd();
+  })();
+
+  // 위로가기 버튼: 첫 화면을 조금 지나 내려가면 나타나고, 누르면 맨 위로 부드럽게 올라감
+  var toTop = document.querySelector('.to-top');
+  var footer = document.querySelector('.footer');
+  function checkTop() {
+    toTop.classList.toggle('show', window.scrollY > 400);
+    // 풋터가 화면에 들어오면 버튼을 풋터 위로 올려서 풋터 링크를 가리지 않게 함
+    var bn = document.querySelector('.bnav'), bnH = bn && bn.offsetHeight ? bn.offsetHeight : 0;
+    var lift = Math.max(0, window.innerHeight - bnH - footer.getBoundingClientRect().top);
+    toTop.style.setProperty('--lift', lift + 'px');
+    var max = document.documentElement.scrollHeight - innerHeight;
+    toTop.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+  }
+  window.addEventListener('scroll', checkTop, { passive: true });
+  window.addEventListener('resize', checkTop);
+  checkTop();
+  toTop.addEventListener('click', function () {
+    toTop.classList.remove('pop'); void toTop.offsetWidth; toTop.classList.add('pop');   // 물결 + 화살표 발사
+    setTimeout(function () { toTop.classList.remove('pop'); }, 1000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toTop.blur();
+  });
+  // 메인 비주얼(PC): 화면 가득 영상 → 스크롤하면 심볼 막대 4개로 쪼개져 이퀄라이저처럼 출렁임 → 로고로 모임
+  //  진행도 p: .06~.32 쪼개짐 / .32~.6 막대가 출렁이며 영상 보여줌 / .6~.84 오른쪽으로 모여 로고 / .8~ 브랜드 문구
+  (function () {
+    var hero = document.getElementById('hero'), stage = hero.querySelector('.hero-stage');
+    var vid = hero.querySelector('.hero-vid'), bars = document.getElementById('heroBars'), cover = document.getElementById('heroCover');
+    var lines = bars.querySelectorAll('line');
+    var base = [].map.call(lines, function (l) { return ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }); });
+    var freq = [1.9, 2.5, 2.15, 1.7], phase = [0, 1.7, 3.4, 5.1];   // 막대별 출렁이는 빠르기(초당)와 엇갈림
+    var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var cur = 0, target = 0, raf = 0, seen = true, amp = 0;
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function pinned() { return !mobile.matches && !still.matches && getComputedStyle(stage).position === 'sticky'; }
+    function video() {   // 영상은 히어로가 보일 때만 재생 (모바일도 재생, 데이터 절약 모드·움직임 줄이기면 사진만)
+      var save = navigator.connection && navigator.connection.saveData;
+      if (mobile.matches && (still.matches || save)) { vid.pause(); return; }
+      if (!vid.getAttribute('src')) { vid.muted = true; vid.poster = 'img/hero-poster.jpg'; vid.preload = 'auto'; vid.src = 'img/hero-montage.mp4?v=3'; }
+      if (seen && !still.matches) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } else vid.pause();
+    }
+    function apply(p, now) {
+      var w = stage.clientWidth, h = stage.clientHeight, st = stage.style;
+      var k1 = ease(clamp((p - .06) / .26)), k2 = ease(clamp((p - .6) / .24));
+      var sMid = h * .92 / 45, sEnd = h * .62 / 45;
+      var s = k2 > 0 ? sMid + (sEnd - sMid) * k2 : sMid * Math.pow(8, 1 - k1);
+      var cx = w * (.5 + .2 * k2), cy = h * .5;
+      bars.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
+      bars.setAttribute('stroke-width', (15 - 7 * k1 - 1 * k2).toFixed(2));
+      cover.setAttribute('opacity', clamp(k1 / .3).toFixed(3));
+      // 이퀄라이저: 막대마다 길이가 박자처럼 늘었다 줄었다(쪼개진 뒤에만, 로고가 되면 멈춤)
+      amp = .34 * k1 * (1 - k2);
+      var t = now / 1000;
+      for (var i = 0; i < lines.length; i++) {
+        var b = base[i], mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+        var a = 1 + amp * Math.sin(t * freq[i] * Math.PI * 2 + phase[i]);
+        lines[i].setAttribute('x1', (mx + (b[0] - mx) * a).toFixed(2)); lines[i].setAttribute('y1', (my + (b[1] - my) * a).toFixed(2));
+        lines[i].setAttribute('x2', (mx + (b[2] - mx) * a).toFixed(2)); lines[i].setAttribute('y2', (my + (b[3] - my) * a).toFixed(2));
+      }
+      st.setProperty('--txt', clamp((p - .02) / .16).toFixed(3));
+      st.setProperty('--shift', k2.toFixed(4));
+      st.setProperty('--tag', clamp((p - .8) / .12).toFixed(3));
+    }
+    function measure() {
+      if (!pinned()) { target = cur = 0; apply(0, 0); return; }
+      var run = hero.offsetHeight - stage.offsetHeight;
+      target = clamp((window.scrollY - hero.offsetTop) / run);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      cur += (target - cur) * .12;
+      if (Math.abs(target - cur) < .0003) cur = target;
+      apply(cur, now);
+      // 스크롤이 멈춰도 막대가 출렁이는 동안(그리고 히어로가 보일 때)은 계속 그림
+      raf = (cur !== target || (amp > 0 && seen)) && pinned() ? requestAnimationFrame(tick) : 0;
+    }
+    vid.addEventListener('playing', function () { hero.classList.add('vid-on'); });   // 모바일: 영상이 실제로 나오면 사진을 걷어냄
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; video(); if (seen) measure(); }).observe(stage);
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', function () { measure(); apply(cur, performance.now()); video(); });
+    measure(); video();
+  })();
+  // ABOUT(PC): 화면 가득 고정 → 오른쪽 작은 WAVE 막대 안에 영상(출렁임) → 막대가 커지며 영상이 화면 전체로 열림 → 문구가 올라옴
+  //  진행도 p: 0~.45 막대가 가운데로 오며 커져 화면을 엶 / .42~.85 문구 등장 / 나머지는 머무름
+  (function () {
+    var sec = document.getElementById('about'); if (!sec) return;
+    var stage = sec.querySelector('.about-stage'), v = sec.querySelector('.about-vid');
+    var bars = document.getElementById('aboutBars'), cover = document.getElementById('aboutCover');
+    var lines = bars.querySelectorAll('line');
+    var base = [].map.call(lines, function (l) { return ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }); });
+    var freq = [1.9, 2.5, 2.15, 1.7], phase = [0, 1.7, 3.4, 5.1];
+    var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var cur = 0, target = 0, raf = 0, seen = false, amp = 0;
+    function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+    function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function pinned() { return !mobile.matches && !still.matches && getComputedStyle(stage).position === 'sticky'; }
+    function video() {   // 보일 때만 재생 (모바일도 재생, 데이터 절약 모드면 사진만)
+      var save = navigator.connection && navigator.connection.saveData;
+      if (mobile.matches && save) { v.pause(); v.classList.remove('on'); return; }
+      if (!seen) { v.pause(); return; }
+      if (!v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'img/about-video.mp4?v=1'; }
+      if (still.matches) { v.pause(); return; }
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+    v.addEventListener('playing', function () { v.classList.add('on'); });
+    v.addEventListener('loadeddata', function () { if (still.matches) v.classList.add('on'); });
+    function apply(p, now) {
+      var w = stage.clientWidth, h = stage.clientHeight;
+      var k = ease(clamp((p - .2) / .36));   // YOUR SOUND 문구가 충분히 머문 뒤 막대가 열림
+      var sEnd = h * .62 / 45, sFull = h * .92 / 45 * 8;
+      var s = sEnd * Math.pow(sFull / sEnd, k);
+      var cx = w * (.7 - .2 * k), cy = h * .5;
+      bars.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
+      bars.setAttribute('stroke-width', (7 + 8 * k).toFixed(2));   // 히어로 마지막 로고와 같은 굵기(7)에서 시작
+      cover.setAttribute('opacity', clamp((1 - k) / .3).toFixed(3));
+      stage.style.setProperty('--cov', clamp((1 - k) / .3).toFixed(3));   // 가장자리 1~2px 비침 막기
+      amp = .3 * clamp(p / .06) * (1 - k);   // 히어로 로고(멈춤)에서 이어받아 출렁이기 시작 → 열릴수록 잦아듦
+      var t = now / 1000;
+      for (var i = 0; i < lines.length; i++) {
+        var b = base[i], mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+        var a = 1 + amp * Math.sin(t * freq[i] * Math.PI * 2 + phase[i]);
+        lines[i].setAttribute('x1', (mx + (b[0] - mx) * a).toFixed(2)); lines[i].setAttribute('y1', (my + (b[1] - my) * a).toFixed(2));
+        lines[i].setAttribute('x2', (mx + (b[2] - mx) * a).toFixed(2)); lines[i].setAttribute('y2', (my + (b[3] - my) * a).toFixed(2));
+      }
+      stage.style.setProperty('--txt', clamp((p - .56) / .32).toFixed(3));
+      stage.style.setProperty('--tag', (1 - clamp((p - .12) / .1)).toFixed(3));   // 히어로의 YOUR SOUND 문구가 한동안 머문 뒤 사라짐('빨리 넘어간다' 피드백)
+    }
+    function measure() {
+      if (!pinned()) { stage.classList.add('live'); target = cur = 1; apply(1, 0); amp = 0; return; }
+      // ABOUT은 히어로 마지막 화면과 겹쳐 있음: 히어로 고정이 끝나는 순간 같은 자리·크기의 막대로 이어받아 보이기 시작
+      var run = sec.offsetHeight - stage.offsetHeight - window.innerHeight;   // 마지막 100vh는 다음 섹션이 덮는 구간
+      stage.classList.toggle('live', window.scrollY >= sec.offsetTop - 1);
+      target = clamp((window.scrollY - sec.offsetTop) / run);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      cur += (target - cur) * .12;
+      if (Math.abs(target - cur) < .0003) cur = target;
+      apply(cur, now);
+      raf = (cur !== target || (amp > 0 && seen)) && pinned() ? requestAnimationFrame(tick) : 0;
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; video(); if (seen) measure(); }, { rootMargin: '200px 0px' }).observe(stage);
+    else { seen = true; video(); }
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', function () { measure(); apply(cur, performance.now()); video(); });
+    measure();
+  })();
+  /* 커뮤니티 배경 색 전환 */
+  (function () {
+    var s = document.querySelector('.comm'); if (!s) return; var tick = false; var m = s;
+    function on() { tick = false; var r = s.getBoundingClientRect(), b = m.getBoundingClientRect(); document.body.classList.toggle('tint', r.top < innerHeight * .55 && b.bottom > innerHeight * .62); }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(on); } }, { passive: true });
+    addEventListener('resize', on); on();
+  })();
+</script>
+</body>
+</html>
