@@ -308,6 +308,11 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 .ncards > .ncard{grid-area:1/1;position:relative;top:auto;margin:0!important}
 .ncard{position:sticky;top:calc((100vh - var(--nh)) / 2);height:var(--nh);display:block;border-radius:calc(32*var(--u));overflow:hidden;background:var(--nc);color:#fff;transform-origin:50% 50%;will-change:transform;cursor:pointer}
 .ncard + .ncard{margin-top:var(--ng)}
+/* 사파리 버그 대응: 움직이는 카드 안의 사진·조명 층이 둥근 모서리 밖으로 삐져나와 스크롤 중 모서리가 각져 보임
+   → 카드를 독립된 층으로 묶고(isolation), 안쪽 사진·조명 층도 같은 둥근 모서리로 직접 자름 */
+.ncard,.pcard,.comm-list a{isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.nc-media{border-radius:inherit;overflow:hidden;isolation:isolate}
+.nc-media > img,.nc-media::before,.nc-media::after,.comm-list img{border-radius:inherit}
 /* 사진이 카드 전체를 채움(사람은 왼쪽), 오른쪽은 글이 잘 읽히게 살짝 어둡게 */
 .nc-media{position:absolute;inset:0;overflow:hidden}
 .nc-media img{width:100%;height:100%;object-fit:cover;object-position:0% 40%;transition:transform 1.2s var(--ease), filter 1.8s ease}
