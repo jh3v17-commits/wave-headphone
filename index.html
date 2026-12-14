@@ -461,7 +461,8 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
    맥북·윈도우 노트북·PC는 해상도/배율(125%·150%)과 상관없이 항상 PC 레이아웃을 비율 그대로 축소해서 보여 줌 */
 @media (max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse){
   :root{--p:24px}
-  .to-top{right:16px;bottom:calc(var(--bn) + 14px + var(--lift, 0px));width:46px;height:46px;min-width:0;min-height:0}
+  .to-top{right:16px;bottom:calc(var(--bn) + 14px);   /* 모바일은 풋터에서도 위로 올라가지 않고 하단 내비 바로 위에 그대로(사용자 요청) */
+    width:46px;height:46px;min-width:0;min-height:0}
   /* 하단 내비게이션 바(사용자 요청: 햄버거 대신) — 지금 보고 있는 섹션은 주황 */
   :root{--bn:calc(62px + env(safe-area-inset-bottom, 0px))}
   body{padding-bottom:var(--bn)}
