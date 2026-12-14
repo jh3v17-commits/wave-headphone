@@ -56,8 +56,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ne-hover:hover .ne img{transform:translate(22%,-22%)}
 
 /* ---------- 헤더 + 메가 메뉴 ---------- */
-.header{position:relative;z-index:50;height:calc(100*var(--u));background:var(--bg)}
-.hd-bar{height:100%;display:flex;align-items:center;padding:0 calc(73*var(--u)) 0 calc(84*var(--u));position:relative;z-index:2;background:var(--bg);transition:background .3s}
+.header{position:absolute;top:0;left:0;right:0;z-index:50;height:calc(100*var(--u));background:transparent}   /* PC도 색 없이 히어로 위에 겹침(사용자 요청) */
+.header::before{content:'';position:absolute;inset:0 0 calc(-40*var(--u));background:linear-gradient(rgba(10,7,5,.5),rgba(10,7,5,0));pointer-events:none;transition:opacity .3s}
+.header.open::before{opacity:0}
+.hd-bar{height:100%;display:flex;align-items:center;padding:0 calc(73*var(--u)) 0 calc(84*var(--u));position:relative;z-index:2;background:transparent;transition:background .3s}
 .header.open .hd-bar{background:#1c1511}
 .logo img{width:calc(208*var(--u))}
 .gnb{position:absolute;left:calc(645*var(--u));top:0;height:100%;display:flex}
@@ -78,8 +80,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .header.open .sub{pointer-events:auto}
 .header.open .sub li{opacity:1;transform:none;transition:opacity .45s var(--ease), transform .55s var(--ease);transition-delay:calc(.12s + var(--i) * .05s)}
 .mega{position:absolute;left:0;right:0;top:100%;height:0;overflow:hidden;background:#1c1511;border-top:1px solid rgba(255,255,255,.06);transition:height .5s var(--ease);z-index:1}
-.header.open .mega{height:calc(450*var(--u))}
-.mega-in{position:relative;height:calc(450*var(--u))}
+/* 메가메뉴 높이 = 가장 긴 서브메뉴(5줄) + 위와 같은 아래 여백('밑에 여백 너무 많아' 피드백, 예전 450u) */
+.mega{--mh:calc(244*var(--u) + 6 * max(calc(21*var(--u)),12px))}
+.header.open .mega{height:var(--mh)}
+.mega-in{position:relative;height:var(--mh)}
 .mega-title{position:absolute;left:calc(84*var(--u));top:calc(54*var(--u));opacity:0;transform:translateY(calc(12*var(--u)));transition:.5s var(--ease) .1s}
 .mega-title strong{display:block;font-size:max(calc(40*var(--u)),18px);font-weight:600;letter-spacing:-.02em}
 .mega-title span{display:block;margin-top:calc(18*var(--u));font-size:max(calc(20*var(--u)),12px);color:#9d958f;line-height:1.8}
@@ -241,7 +245,7 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 
 /* ---------- FIND YOUR SOUND (새 레이아웃) ---------- */
 .find{padding:0 calc(73*var(--u)) calc(260*var(--u)) calc(82*var(--u))}
-.pcards{display:flex;gap:calc(24*var(--u));height:calc(600*var(--u));margin-top:calc(110*var(--u))}
+.pcards{display:flex;gap:calc(24*var(--u));height:min(calc(600*var(--u)), calc(82vh - 260*var(--u)));margin-top:min(calc(110*var(--u)), 8vh)}   /* 화면 높이가 낮은 윈도우 모니터에서도 위아래 여백 확보 */
 /* 스크롤하면 카드가 하나씩 펼쳐짐: 섹션이 화면에 고정된 채 스크롤 양만큼 1→2→3→4번 카드 차례로 */
 .find-pin{height:calc(100vh + 5 * 220vh)}   /* '확확 넘어간다' 피드백 세 번: 60→110→160→220vh */
 .find-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
@@ -299,7 +303,7 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 .sec-sub{font-size:max(calc(32*var(--u)),18px);font-weight:400;line-height:1.55;color:#d9d2cc;margin-top:max(calc(32*var(--u)),16px)}
 @media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none;transition:none}}
 /* --ng: 카드 사이 '머무는' 스크롤 거리 — 앞 카드가 가운데 멈춘 채 한동안 혼자 보이다가 다음 카드가 올라옴('너무 빠르다' 피드백). 마지막 카드도 같은 만큼 머문 뒤 지나감 */
-.ncards{--nh:max(min(calc(680*var(--u)), calc(100vh - 290px)), 300px);--ng:70vh;margin-top:calc(80*var(--u))}
+.ncards{--nh:max(min(calc(680*var(--u)), calc(82vh - 245*var(--u))), 300px);--ng:70vh;margin-top:min(calc(80*var(--u)), 6vh)}
 .ncards::after{content:'';display:none}
 /* PC도 모바일처럼(사용자 요청 '제목 날아가는 게 별로'): 제목+카드가 화면에 멈추고, 그 자리에서 다음 카드가 아래에서 올라와 덮음 */
 .news-pin{height:calc(100vh + 2 * 200vh)}
@@ -355,10 +359,11 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 .comm-pin{height:calc(100vh + 230vh)}   /* '흭흭 지나가지 않게': 머무는 길이 110→230vh */
 .comm-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;z-index:1}
 @media (prefers-reduced-motion:reduce){.comm-pin{height:auto}.comm-stage{position:static;height:auto;display:block}}
-.comm-list{display:flex;justify-content:center;align-items:flex-start;gap:calc(32*var(--u));margin-top:calc(130*var(--u))}
+.comm-list{display:flex;justify-content:center;align-items:flex-start;gap:calc(32*var(--u));margin-top:min(calc(130*var(--u)), 7vh)}
 .comm-list a{flex:0 0 auto;overflow:hidden;border-radius:max(calc(32*var(--u)),16px);aspect-ratio:1;box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.28)}
-.comm-list a{width:calc(470*var(--u))}
-.comm-list a:nth-child(even){margin-top:calc(140*var(--u))}
+.comm-list{--cs:min(calc(470*var(--u)), calc((82vh - 255*var(--u)) / 1.24))}   /* 사진 크기도 화면 높이에 맞춤 */
+.comm-list a{width:var(--cs)}
+.comm-list a:nth-child(even){margin-top:calc(var(--cs) * .24)}
 .comm-list img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease), filter .3s}
 /* 커뮤니티에 들어오면 배경이 주황으로 바뀜 (스포티파이 섹션 색 전환) */
 .meet ~ .news,.meet ~ .comm,.meet ~ .outro{transition:background-color 1s var(--ease)}
