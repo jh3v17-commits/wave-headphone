@@ -326,23 +326,30 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
    → 카드를 독립된 층으로 묶고(isolation), 안쪽 사진·조명 층도 같은 둥근 모서리로 직접 자름 */
 .ncard,.pcard,.comm-list a{isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .nc-media{border-radius:inherit;overflow:hidden;isolation:isolate}
-.nc-media > img,.nc-media::before,.nc-media::after,.comm-list img{border-radius:inherit}
+.nc-media > img,.nc-media > canvas,.comm-list img{border-radius:inherit}
 /* 사진이 카드 전체를 채움(사람은 왼쪽), 오른쪽은 글이 잘 읽히게 살짝 어둡게 */
 .nc-media{position:absolute;inset:0;overflow:hidden}
-.nc-media img{width:100%;height:100%;object-fit:cover;object-position:0% 40%;transition:transform 1.2s var(--ease), filter 1.8s ease}
-.nc-media::after{content:'';position:absolute;inset:0;z-index:3;background:linear-gradient(90deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.35) 100%)}
-/* 사람만 오려 낸 사진을 맨 위에 → 조명은 사람 뒤 배경에만 비침 */
-.nc-media .nc-person{position:absolute;inset:0;z-index:2}
-.ncard:hover .nc-media img{transform:scale(1.04)}
+.nc-media img,.nc-media canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:0% 40%;transition:transform 1.2s var(--ease)}
+/* 그라데이션 두 장(어둡게·조명)은 1/8 크기로 그려 8배로 키움: 부드러운 색이라 보이는 건 같고, 사파리가 처음 그리는 시간이 크게 줄어듦 */
+.nc-media::after{content:'';position:absolute;top:43.75%;left:43.75%;width:12.5%;height:12.5%;border-radius:calc(4*var(--u));transform:scale(8.15,8.6);will-change:transform;z-index:3;background:linear-gradient(90deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.35) 100%)}
+/* 사람만 오려 낸 사진을 맨 위에 → 조명은 사람 뒤 배경에만 비침. 사람이 있는 부분만 잘라 낸 작은 그림을, 아래 사진(object-fit:cover)과 같은 배율·위치에 맞춰 얹음(--px 시작 위치, --pw 폭: 원본 2063×843 기준) */
+.nc-pw{position:absolute;inset:0;z-index:2;container-type:size;--pos:0;transition:transform 1.2s var(--ease)}
+.nc-media .nc-person{--W:max(100cqw, 244.721cqh);position:absolute;width:calc(var(--W) * var(--pw) / 2063);height:calc(var(--W) * 843 / 2063);left:calc((100cqw - var(--W)) * var(--pos) + var(--W) * var(--px) / 2063);top:calc((100cqh - var(--W) * 843 / 2063) * .4);object-fit:fill;border-radius:0;transition:none}
+.ncard:hover .nc-media > :is(img,canvas),.ncard:hover .nc-pw{transform:scale(1.04)}
 /* 은은하게 불 들어오는 모션: 맨 앞 카드만 천천히 밝아지고, 헤드폰 불빛이 사람 뒤에서 아주 천천히 일렁임 */
-.nc-media img{filter:brightness(.5) saturate(.75)}
-.ncard.lit .nc-media img{filter:brightness(1) saturate(1.05)}
+/* 사진 밝기를 필터로 바꾸면 사파리가 버벅임 → 사진 위에 단색 막(.nc-dim)을 겹쳐 두고 투명도만 바꿈.
+   막 색(--dim)은 예전 필터(brightness .5 + saturate .75) 결과와 같아 보이도록 사진마다 계산한 값. 조명은 막 밑에 늘 켜져 있어 막이 걷히는 만큼 함께 밝아짐 */
+.nc-media .nc-dim{position:absolute;inset:0;z-index:2;border-radius:inherit;background:var(--dim,rgba(0,0,0,.5));opacity:1;transition:opacity 1.8s ease;pointer-events:none;will-change:opacity}
+.nc-media img,.nc-media canvas{will-change:transform}
+.ncard.lit .nc-media .nc-dim{opacity:0}
+/* 차례를 기다리는 카드: 아래로 치워 두면 들어오는 순간 큰 사진을 그리느라 멈칫 → 제자리에 안 보이게 두고 미리 그려 둠 */
+.ncard.wait{opacity:.001;pointer-events:none}
+.ncard.wait.cold{visibility:hidden}   /* 한꺼번에 그리지 않고 한 장씩 차례로 준비 */
 /* 깜빡임·번쩍임 없이 (사용자 피드백 '번쩍거려서 눈 아프다'): 켜질 때·꺼질 때 모두 1.8초 동안 천천히 밝아지고 어두워짐 */
-.nc-media::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0;background:radial-gradient(circle at var(--gx) var(--gy), var(--gc) 0, transparent 36%), radial-gradient(ellipse 60% 80% at calc(var(--gx) + 8%) 60%, var(--gc2) 0, transparent 62%)}
-.nc-media::before{transition:opacity 1.8s ease;animation:ncGlow 9s ease-in-out infinite}
-.ncard.lit .nc-media::before{opacity:.45}
-@keyframes ncGlow{0%,100%{transform:translateX(-1.5%) scale(.97)}50%{transform:translateX(1.5%) scale(1.04)}}
-@media (prefers-reduced-motion:reduce){.nc-media img,.ncard.lit .nc-media img{filter:none;transition:none}.nc-media::before{animation:none;transition:none}.ncard.lit .nc-media::before{opacity:.15}}
+.nc-media::before{content:'';position:absolute;top:43.75%;left:43.75%;width:12.5%;height:12.5%;border-radius:calc(4*var(--u));transform:scale(8);z-index:1;pointer-events:none;will-change:transform;mix-blend-mode:screen;opacity:.45;background:radial-gradient(circle at var(--gx) var(--gy), var(--gc) 0, transparent 36%), radial-gradient(ellipse 60% 80% at calc(var(--gx) + 8%) 60%, var(--gc2) 0, transparent 62%)}
+.nc-media::before{animation:ncGlow 9s ease-in-out infinite}
+@keyframes ncGlow{0%,100%{transform:translateX(-12%) scale(7.76)}50%{transform:translateX(12%) scale(8.32)}}
+@media (prefers-reduced-motion:reduce){.nc-media img,.nc-media canvas,.nc-media .nc-dim{transition:none}.nc-media .nc-dim{opacity:0}.nc-media::before{animation:none;opacity:.15}}
 .nc-txt{position:absolute;left:56%;right:calc(64*var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;text-shadow:0 2px 16px rgba(0,0,0,.35)}
 .nc-meta{display:flex;align-items:center;gap:max(calc(14*var(--u)),8px);font-size:max(calc(24*var(--u)),14px);font-weight:700}
 /* 칩: 흰 바탕 + 카드 색 글씨로 또렷하게 */
@@ -374,10 +381,11 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 .comm-list{--cs:min(calc(470*var(--u)), calc((82vh - 255*var(--u)) / 1.24))}   /* 사진 크기도 화면 높이에 맞춤 */
 .comm-list a{width:var(--cs)}
 .comm-list a:nth-child(even){margin-top:calc(var(--cs) * .24)}
-.comm-list img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease), filter .3s}
+.comm-list img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease), filter .3s;will-change:transform}
 /* 커뮤니티에 들어오면 배경이 주황으로 바뀜 (스포티파이 섹션 색 전환) */
-.news::after,.comm::after,.outro::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:#5c3019;opacity:0;transition:opacity 1s var(--ease);will-change:opacity}   /* 배경색 자체를 바꾸면 긴 섹션 3개를 매 순간 다시 칠해 사파리가 버벅임 → 주황 판의 투명도만 바꿈 */
-body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
+.tintbg{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:#5c3019;opacity:.001;transition:opacity 1s var(--ease);will-change:opacity}
+.tintbg.on{opacity:1}   /* 평소에도 0이 아닌 .001: 완전히 0이면 켜지는 순간 새로 그리느라 멈칫함 */
+.meet ~ .news,.meet ~ .comm,.meet ~ .outro{background:none}   /* 뒤에 깔린 화면 크기 주황 판 한 장의 투명도만 바꿈(긴 섹션을 통째로 칠하면 사파리가 버벅임) */
 /* 주황빛 배경의 시작(새로운 리듬 위)과 끝(마무리 문구 아래)을 어두운 색으로 부드럽게 이어 줌 → 섹션 경계에서 색이 뚝 잘려 보이지 않게 (특히 모바일) */
 .news::before,.outro::before{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:0}
 .news::before{top:0;height:min(45vh, 420px);background:linear-gradient(var(--bg), rgba(22,17,13,0))}
@@ -387,7 +395,6 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
 .comm-list a:hover img{transform:scale(1.06);filter:brightness(1.1)}
 /* PC 커뮤니티 사진 등장 모션(사용자 요청 '자연스럽게'): 화면에 들어오면 왼쪽부터 차례로 아래에서 떠오르며 선명해짐, 사진 안쪽은 살짝 확대됐다가 제자리로 */
 .comm-list a{opacity:0;transform:translateY(calc(90*var(--u))) scale(.96);transition:opacity 1.2s var(--ease), transform 1.5s var(--ease);transition-delay:calc(var(--d, 0) * .16s);will-change:transform,opacity}
-.comm-list img{will-change:transform}
 .news.off .nc-media::before{animation-play-state:paused}   /* 뉴스가 화면 밖이면 조명 일렁임 멈춤 */
 .comm-list a:nth-child(2){--d:1}.comm-list a:nth-child(3){--d:2}.comm-list a:nth-child(4){--d:3}
 .comm-list.in a{opacity:1;transform:none}
@@ -628,9 +635,10 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
   .ncards{--ng:45vh;margin-top:36px}
   .ncard{top:72px;height:auto;border-radius:22px}
   .nc-media{position:relative;inset:auto;aspect-ratio:4/3}
-  .nc-media img{object-position:12% 40%}
-  .nc-media::after{background:linear-gradient(180deg, rgba(0,0,0,0) 55%, var(--nc) 100%)}
-  .ncard:hover .nc-media img{transform:none}
+  .nc-media img,.nc-media canvas{object-position:12% 40%}
+  .nc-pw{--pos:.12}
+  .nc-media::after{top:0;left:0;width:100%;height:100%;border-radius:inherit;transform:none;background:linear-gradient(180deg, rgba(0,0,0,0) 55%, var(--nc) 100%)}
+  .ncard:hover .nc-media > :is(img,canvas),.ncard:hover .nc-pw{transform:none}
   .nc-txt{position:static;transform:none;padding:6px 20px 24px}
   .nc-meta{font-size:13px}
   .nc-meta .chip{font-size:13px;padding:5px 12px}
@@ -699,6 +707,7 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
 </style>
 </head>
 <body>
+<div class="tintbg" aria-hidden="true"></div>
 <div class="dim"></div>
 <div class="wrap" id="top">
 
@@ -883,21 +892,21 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
   <!-- 스포티파이 '취향은 넓게, 팬심은 깊게'처럼: 카드가 화면 가운데에 멈추고, 다음 카드가 아래에서 올라와 덮으면 앞 카드는 살짝 작아지며 뒤로 쌓임 -->
   <div class="ncards">
     <a href="#" class="ncard" style="--nc:#3a0a35;--gc:#ffa3d6;--gc2:#7d5bff;--gx:21%;--gy:38%">
-      <div class="nc-media"><img src="img/newsx1.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx1-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-media" style="--dim:rgba(3,10,5,.606);--px:312;--pw:624"><img src="img/newsx1-on.jpg?v=1" loading="lazy" decoding="async" alt=""><span class="nc-pw"><img class="nc-person" src="img/newsx1-p-on.webp?v=2" loading="lazy" decoding="async" alt=""></span><i class="nc-dim"></i></div>
       <div class="nc-txt">
         <p class="nc-meta"><span class="chip" data-en="Collection">컬렉션</span><span class="code">01 — COLOR</span></p>
         <h3 data-en="New colors&lt;br&gt;that match your taste">취향을 닮은<br>새로운 컬러</h3>
       </div>
     </a>
     <a href="#" class="ncard" style="--nc:#0a1f4a;--gc:#ffab6b;--gc2:#4fc3ff;--gx:24%;--gy:46%">
-      <div class="nc-media"><img src="img/newsx2.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx2-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-media" style="--dim:rgba(8,5,0,.548);--px:178;--pw:836"><img src="img/newsx2-on.jpg?v=1" loading="lazy" decoding="async" alt=""><span class="nc-pw"><img class="nc-person" src="img/newsx2-p-on.webp?v=2" loading="lazy" decoding="async" alt=""></span><i class="nc-dim"></i></div>
       <div class="nc-txt">
         <p class="nc-meta"><span class="chip" data-en="Story">스토리</span><span class="code">02 — LIFESTYLE</span></p>
         <h3 data-en="Time of my own,&lt;br&gt;filled with music">음악으로 채우는<br>나만의 시간</h3>
       </div>
     </a>
     <a href="#" class="ncard" style="--nc:#071070;--gc:#b8ff2e;--gc2:#2a3dff;--gx:26%;--gy:52%">
-      <div class="nc-media"><img src="img/newsx3.jpg?v=5" loading="lazy" decoding="async" alt=""><img class="nc-person" src="img/newsx3-p.webp?v=1" loading="lazy" decoding="async" alt=""></div>
+      <div class="nc-media" style="--dim:rgba(6,6,0,.609);--px:118;--pw:966"><img src="img/newsx3-on.jpg?v=1" loading="lazy" decoding="async" alt=""><span class="nc-pw"><img class="nc-person" src="img/newsx3-p-on.webp?v=2" loading="lazy" decoding="async" alt=""></span><i class="nc-dim"></i></div>
       <div class="nc-txt">
         <p class="nc-meta"><span class="chip" data-en="Guide">가이드</span><span class="code">03 — YOUR PICK</span></p>
         <h3 data-en="Finding headphones&lt;br&gt;for my style">내 스타일에 맞는<br>헤드폰 고르기</h3>
@@ -1142,15 +1151,17 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
   });
 
   // 모바일 고정 카드 넘기기: 화면에 멈춘 틀(pin) 안에서 다음 카드가 아래에서 올라와 앞 카드를 덮음, 앞 카드는 0.92배로 작아짐
-  function wavStack(pin, cards) {
+  function wavStack(pin, cards, park) {
     var stage = pin.firstElementChild, N = cards.length, H = stage.offsetHeight;
     var r = pin.getBoundingClientRect(), len = pin.offsetHeight - H;
     var p = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
     var q = Math.min(1, Math.max(0, (p - .08) / .84)) * (N - 1), cur = 0;   // 처음·끝에 잠깐 머묾
     var t = cards.map(function (c, i) { return i === 0 ? 1 : Math.min(1, Math.max(0, (q - (i - 1)) / .6)); });   // 카드는 구간의 앞 60% 동안 올라오고, 나머지 40%는 다 올라온 채 머묾
     cards.forEach(function (c, i) {
-      var tn = t[i + 1] || 0, ease = 1 - Math.pow(1 - t[i], 3);
-      c.style.transform = 'translate3d(0,' + ((1 - ease) * H).toFixed(1) + 'px,0) scale(' + (1 - .08 * tn).toFixed(4) + ')';
+      var tn = t[i + 1] || 0, wait = park && t[i] === 0, ease = wait ? 1 : 1 - Math.pow(1 - t[i], 3);
+      if (park && c._wt !== wait) c.classList.toggle('wait', c._wt = wait);
+      var v = 'translate3d(0,' + ((1 - ease) * H).toFixed(1) + 'px,0) scale(' + (1 - .08 * tn).toFixed(4) + ')';
+      if (c._wv !== v || !c.style.transform) c.style.transform = c._wv = v;   // 그대로면 다시 쓰지 않음
       if (t[i] >= .5) cur = i;
     });
     return cur;
@@ -1229,7 +1240,7 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
       ticking = false;
       if (still.matches) { cards.forEach(function (c) { c.style.transform = ''; }); light(); return; }
       if (npin) {   // PC·모바일: 섹션이 멈춘 채 카드가 그 자리에서 넘어감, 맨 앞 카드에만 조명
-        var k = wavStack(npin, cards);
+        var k = wavStack(npin, cards, true);
         cards.forEach(function (o, j) { o.classList.toggle('lit', j === k); });
         return;
       }
@@ -1253,6 +1264,11 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
     function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', req, { passive: true });
     window.addEventListener('resize', req);
+    if (npin && !still.matches && 'IntersectionObserver' in window) {   // 대기 카드는 섹션이 다가오면 0.4초 간격으로 한 장씩 준비
+      cards.slice(1).forEach(function (c) { c.classList.add('cold'); });
+      var near = new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting) return; near.disconnect(); cards.slice(1).forEach(function (c, i) { setTimeout(function () { c.classList.remove('cold'); }, 400 * (i + 1)); }); }, { rootMargin: '100% 0px' });
+      near.observe(npin);
+    }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { e[e.length - 1].target.classList.toggle('off', !e[e.length - 1].isIntersecting); }).observe(document.querySelector('.news'));
     update();
   })();
@@ -1267,12 +1283,13 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
   // 마무리 문구: 화면 가운데에 멈춘 '뒤에' 천천히 올라옴(사용자 피드백 '모션이 없다' — 예전엔 올라오는 도중에 이미 끝나 버렸음). 위로 다시 올리면 다음에 또 재생
   (function () {
     var o = document.querySelector('.outro'); if (!o) return;
-    var els = o.querySelectorAll('.rise'), tick = false;
+    var els = o.querySelectorAll('.rise'), tick = false, was = null;
     function upd() {
       tick = false;
       var t = o.getBoundingClientRect().top;
-      if (t <= innerHeight * .05) els.forEach(function (e) { e.classList.add('in'); });
-      else if (t > innerHeight * .6) els.forEach(function (e) { e.classList.remove('in'); });
+      var on = t <= innerHeight * .05 ? true : t > innerHeight * .6 ? false : was;
+      if (on === was) return; was = on;   // 바뀔 때만 건드림(스크롤마다 건드리면 사파리가 멈칫함)
+      els.forEach(function (e) { e.classList.toggle('in', on); });
     }
     addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
     upd();
@@ -1374,7 +1391,7 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
     // 풋터가 화면에 들어오면 버튼을 풋터 위로 올려서 풋터 링크를 가리지 않게 함
     var bn = document.querySelector('.bnav'), bnH = bn && bn.offsetHeight ? bn.offsetHeight : 0;
     var lift = Math.max(0, window.innerHeight - bnH - footer.getBoundingClientRect().top);
-    toTop.style.setProperty('--lift', lift + 'px');
+    if (lift !== checkTop.l) toTop.style.setProperty('--lift', (checkTop.l = lift) + 'px');
     var max = document.documentElement.scrollHeight - innerHeight;
     toTop.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
   }
@@ -1526,10 +1543,30 @@ body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
     window.addEventListener('resize', function () { measure(); apply(cur, performance.now()); video(); });
     measure();
   })();
+  // 뉴스 사진 미리 그려 두기: 사파리는 큰 사진을 화면에 나오는 순간 풀어 그리느라 멈칫함
+  //  → 위쪽 섹션(취향대로)을 보는 동안 한 장씩 캔버스에 옮겨 두면, 나올 때는 이미 그려진 그림을 보여 주기만 함. 실패하면 원래 사진 그대로
+  (function () {
+    var t = document.querySelector('.find'), im = [].slice.call(document.querySelectorAll('.nc-media img')), small = [].slice.call(document.querySelectorAll('.comm-list img'));
+    if (!t || !('IntersectionObserver' in window)) return;
+    function next() {
+      var i = im.shift(); if (!i) { small.forEach(function (x) { x.loading = 'eager'; }); return; }
+      i.loading = 'eager';
+      var go = function () { setTimeout(next, 80); };
+      (i.decode ? i.decode() : Promise.reject()).then(function () { return createImageBitmap(i); }).then(function (bm) {
+        requestAnimationFrame(function () {
+          var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.className = i.className; c.setAttribute('aria-hidden', 'true');
+          c.getContext('2d').drawImage(bm, 0, 0); if (bm.close) bm.close();
+          i.parentNode.replaceChild(c, i); go();
+        });
+      }).catch(go);
+    }
+    var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); next(); } }, { rootMargin: '50% 0px' });
+    io.observe(t);
+  })();
   /* 커뮤니티 배경 색 전환 */
   (function () {
-    var s = document.querySelector('.comm'); if (!s) return; var tick = false; var m = s;
-    function on() { tick = false; var r = s.getBoundingClientRect(), b = m.getBoundingClientRect(); document.body.classList.toggle('tint', r.top < innerHeight * .55 && b.bottom > innerHeight * .62); }
+    var s = document.querySelector('.comm'); if (!s) return; var tick = false, m = s, bg = document.querySelector('.tintbg');
+    function on() { tick = false; var r = s.getBoundingClientRect(), b = m.getBoundingClientRect(); bg.classList.toggle('on', r.top < innerHeight * .55 && b.bottom > innerHeight * .62); }
     addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(on); } }, { passive: true });
     addEventListener('resize', on); on();
   })();
