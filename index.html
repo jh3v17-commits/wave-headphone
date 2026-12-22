@@ -138,20 +138,21 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 /* 메인 비주얼(PC): 처음엔 댄스 몽타주 영상이 화면 가득 반복 재생 → 스크롤하면 영상이 WAVE 심볼의 비스듬한 막대 4개로 쪼개져
    이퀄라이저처럼 출렁임 → 마지막엔 막대가 오른쪽으로 모이며 WAVE 로고가 되고 옆에 브랜드 문구.
    (스포티파이는 '로고 모양 창 → 화면 전체'로 열리고, 우리는 반대로 '화면 전체 → 출렁이는 막대 → 로고'로 닫힘)
-   막대 모양은 SVG 마스크(#heroBars)를 JS가 매 프레임 계산. --txt/--shift/--tag 는 스크롤 진행도(0~1) */
-.hero{position:relative;height:calc(max(100vh, 905*var(--u)) + 420vh)}
-.hero-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--shift:0;--tag:0}
-.hero-box{position:absolute;left:50%;top:50%;width:max(100%, calc(max(100vh, 905*var(--u)) * 2.1622));aspect-ratio:1280/592;transform:translate(calc(-50% + var(--shift) * 20vw), -50%);will-change:transform}
+   막대 모양은 캔버스(.hero-mask)에 JS가 어두운 덮개를 칠하고 막대만 뚫음. SVG 마스크는 사파리에서 초당 24장까지 떨어져 버벅였음 → 쓰지 말 것. --txt/--tag 는 스크롤 진행도(0~1) */
+/* 420vh 동안 연출 + 100vh 는 ABOUT 뒤에서 그대로 멈춰 있는 구간(막대 속 영상이 히어로 → ABOUT으로 부드럽게 바뀌도록) */
+.hero{position:relative;height:calc(max(100vh, 905*var(--u)) + 520vh)}
+.hero-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--tag:0}
+.hero-box{position:absolute;left:50%;top:50%;width:max(100%, calc(max(100vh, 905*var(--u)) * 2.1622));aspect-ratio:1280/592;transform:translate(-50%, -50%);will-change:transform}
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.hero-mask{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .hero-cam{display:none}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.8) 0%,rgba(14,9,6,.55) 30%,rgba(14,9,6,.15) 52%,rgba(14,9,6,0) 64%);opacity:calc(1 - var(--txt));pointer-events:none}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.8) 0%,rgba(14,9,6,.55) 30%,rgba(14,9,6,.15) 52%,rgba(14,9,6,0) 64%);opacity:calc(1 - var(--txt));pointer-events:none;will-change:opacity}
 .hero-copy{position:absolute;left:calc(82*var(--u));top:50%;transform:translateY(-50%)}
 .hero h1{font-size:calc(215*var(--u));line-height:calc(228*var(--u));letter-spacing:-.02em}
 .hero h1 b{display:block;font-weight:800;color:#f4efef;text-shadow:0 4px 28px rgba(0,0,0,.35);translate:calc(var(--txt) * -45%) 0;opacity:calc(1 - 1.3*var(--txt))}
 .hero h1 span{display:block;font-weight:500;color:#ffb83a;text-shadow:0 4px 28px rgba(0,0,0,.45);translate:calc(var(--txt) * -28%) 0;opacity:calc(1 - 1.15*var(--txt))}
 .hero-copy p{font-size:max(calc(44*var(--u)),16px);font-weight:600;color:#fff;margin-top:calc(48*var(--u));text-shadow:0 2px 16px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5);translate:0 calc(var(--txt) * -40px);opacity:calc(1 - 1.8*var(--txt))}
-.hero-tag{position:absolute;left:calc(82*var(--u));top:50%;font-family:var(--serif);font-size:max(calc(58*var(--u)),20px);line-height:1.35;color:#f4efea;letter-spacing:calc(.02em + .06em*var(--tag));opacity:var(--tag);transform:translateY(calc(-50% + (1 - var(--tag)) * 24px));pointer-events:none}
+.hero-tag{position:absolute;left:calc(82*var(--u));top:50%;font-family:var(--serif);font-size:max(calc(58*var(--u)),20px);line-height:1.35;color:#f4efea;letter-spacing:.08em;will-change:transform,opacity;opacity:var(--tag);transform:translateY(calc(-50% + (1 - var(--tag)) * 24px));pointer-events:none}
+.hero h1 b,.hero h1 span,.hero-copy p{will-change:translate,opacity}
 .hero-tag em{display:block;font-style:normal;color:var(--orange)}
 .hero-fade{display:none}
 /* 움직임 줄이기 설정을 켠 사람: 핀 없이 첫 장면(멈춘 영상 화면)만 */
@@ -222,21 +223,21 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 
 /* ---------- ABOUT (사진은 호버 반응 없음) ----------
    PC: 화면 가득 고정(sticky) → 오른쪽 작은 WAVE 막대(히어로 끝 로고 자리) 안에 영상 → 스크롤하면 막대가 커지며 영상이 화면 전체로 열림 → 문구가 아래에서 올라옴(스포티파이식) */
-.about{position:relative;z-index:3;height:calc(max(100vh, 905*var(--u)) + 420vh);margin-top:calc(-1 * max(100vh, 905*var(--u)))}
-.about-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--cov:1;--tag:1;visibility:hidden}
+.about{position:relative;z-index:3;height:calc(max(100vh, 905*var(--u)) + 420vh);margin-top:calc(-1 * max(100vh, 905*var(--u)) - 100vh)}
+.about-stage{position:sticky;top:0;height:max(100vh, 905*var(--u));overflow:hidden;background:var(--bg);--txt:0;--tag:1;visibility:hidden}
 .about-stage.live{visibility:visible}
 .about-tag{z-index:2}
-.about-stage::before,.about-stage::after{content:'';position:absolute;left:0;right:0;height:4px;background:var(--bg);z-index:1;opacity:var(--cov);pointer-events:none}
-.about-stage::before{top:0}
-.about-stage::after{bottom:0}
+/* 이어받는 동안: 배경을 비워 뒤의 히어로 마지막 화면이 비치고, 막대 속 영상만 서서히 바뀜 */
+.about-stage.fading{background:none}
+.hero.handed .hero-tag{visibility:hidden}   /* 문구는 같은 자리의 ABOUT 쪽 복사본이 이어받음(흐려지지 않게) */
 .about figure{position:absolute;inset:0;margin:0}
 .about figure img,.about-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .about-vid{opacity:0;transition:opacity .6s}
 .about-vid.on{opacity:1}
-.about-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.86) 0%,rgba(14,9,6,.6) 38%,rgba(14,9,6,.1) 70%,rgba(14,9,6,0) 100%);opacity:var(--txt)}
-.about-mask{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);display:block;pointer-events:none}
+.about-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,6,.86) 0%,rgba(14,9,6,.6) 38%,rgba(14,9,6,.1) 70%,rgba(14,9,6,0) 100%);opacity:var(--txt);will-change:opacity}
+.hero-mask,.about-mask{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);pointer-events:none}
 .about .txt{position:absolute;left:calc(82*var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:2}
-.about .txt > *{--k:clamp(0, calc(var(--txt) * 2.2 - var(--i) * .3), 1);opacity:var(--k);translate:0 calc((1 - var(--k)) * 70px)}
+.about .txt > *{--k:clamp(0, calc(var(--txt) * 2.2 - var(--i) * .3), 1);opacity:var(--k);translate:0 calc((1 - var(--k)) * 70px);will-change:translate,opacity}
 /* 제목은 굵게(800), 본문은 보통(400) → 굵기로 구분. 색은 그대로 */
 .about .h2{--i:0;font-size:max(calc(64*var(--u)),48px);font-weight:800;letter-spacing:-.02em;line-height:1.3;margin-top:0;text-shadow:0 2px 18px rgba(0,0,0,.5)}
 .about .body{--i:1;font-size:max(calc(42*var(--u)),32px);font-weight:400;line-height:1.4;color:#f1ece8;margin-top:max(calc(32*var(--u)),24px);text-shadow:0 2px 14px rgba(0,0,0,.6)}
@@ -249,7 +250,7 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
   .meet{margin-top:0;box-shadow:none}
   .about-stage{position:relative;height:max(100vh, calc(905*var(--u)));visibility:visible}
   .about-tag{display:none}
-  .about-mask,.about-stage::before,.about-stage::after{display:none}
+  .about-mask{display:none}
 }
 
 /* ---------- FIND YOUR SOUND (새 레이아웃) ---------- */
@@ -375,8 +376,8 @@ html[lang=en] .hero h1{font-size:calc(170*var(--u));line-height:calc(186*var(--u
 .comm-list a:nth-child(even){margin-top:calc(var(--cs) * .24)}
 .comm-list img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease), filter .3s}
 /* 커뮤니티에 들어오면 배경이 주황으로 바뀜 (스포티파이 섹션 색 전환) */
-.meet ~ .news,.meet ~ .comm,.meet ~ .outro{transition:background-color 1s var(--ease)}
-body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{background:#5c3019}
+.news::after,.comm::after,.outro::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:#5c3019;opacity:0;transition:opacity 1s var(--ease);will-change:opacity}   /* 배경색 자체를 바꾸면 긴 섹션 3개를 매 순간 다시 칠해 사파리가 버벅임 → 주황 판의 투명도만 바꿈 */
+body.tint .news::after,body.tint .comm::after,body.tint .outro::after{opacity:1}
 /* 주황빛 배경의 시작(새로운 리듬 위)과 끝(마무리 문구 아래)을 어두운 색으로 부드럽게 이어 줌 → 섹션 경계에서 색이 뚝 잘려 보이지 않게 (특히 모바일) */
 .news::before,.outro::before{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:0}
 .news::before{top:0;height:min(45vh, 420px);background:linear-gradient(var(--bg), rgba(22,17,13,0))}
@@ -385,7 +386,9 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
 .outro-in{z-index:1}
 .comm-list a:hover img{transform:scale(1.06);filter:brightness(1.1)}
 /* PC 커뮤니티 사진 등장 모션(사용자 요청 '자연스럽게'): 화면에 들어오면 왼쪽부터 차례로 아래에서 떠오르며 선명해짐, 사진 안쪽은 살짝 확대됐다가 제자리로 */
-.comm-list a{opacity:0;transform:translateY(calc(90*var(--u))) scale(.96);transition:opacity 1.2s var(--ease), transform 1.5s var(--ease);transition-delay:calc(var(--d, 0) * .16s)}
+.comm-list a{opacity:0;transform:translateY(calc(90*var(--u))) scale(.96);transition:opacity 1.2s var(--ease), transform 1.5s var(--ease);transition-delay:calc(var(--d, 0) * .16s);will-change:transform,opacity}
+.comm-list img{will-change:transform}
+.news.off .nc-media::before{animation-play-state:paused}   /* 뉴스가 화면 밖이면 조명 일렁임 멈춤 */
 .comm-list a:nth-child(2){--d:1}.comm-list a:nth-child(3){--d:2}.comm-list a:nth-child(4){--d:3}
 .comm-list.in a{opacity:1;transform:none}
 .comm-list.now a,.comm-list.now img{transition:none!important}   /* 메뉴로 왔을 땐 모션 없이 바로 */
@@ -429,7 +432,7 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
 @media (prefers-reduced-motion:reduce){.find-pin{height:auto!important}.find-stage{position:static!important;height:auto!important;display:block!important}.pcard{position:relative!important;top:auto!important;transform:none!important}.pcards::after{display:none}}
 
 /* 위로가기 버튼 (오른쪽 아래 고정, 조금 내려가면 나타남) */
-.to-top{position:fixed;right:calc(48*var(--u));bottom:calc(48*var(--u) + var(--lift, 0px));z-index:30;width:calc(76*var(--u));height:calc(76*var(--u));min-width:50px;min-height:50px;border-radius:50%;background:rgba(31,24,19,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;color:#f4efea;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s, background .35s, color .35s, box-shadow .35s, scale .25s var(--ease)}
+.to-top{position:fixed;right:calc(48*var(--u));bottom:calc(48*var(--u) + var(--lift, 0px));z-index:30;width:calc(76*var(--u));height:calc(76*var(--u));min-width:50px;min-height:50px;border-radius:50%;background:rgba(31,24,19,.9);border:0;color:#f4efea;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s, background .35s, color .35s, box-shadow .35s, scale .25s var(--ease)}
 .to-top.show{opacity:1;visibility:visible;transform:none;transition:opacity .35s, transform .35s var(--ease), background .35s, color .35s, box-shadow .35s, scale .25s var(--ease)}
 /* 바깥 고리: 얼마나 내려왔는지 주황 선이 차오름 */
 .tt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;overflow:visible}
@@ -589,7 +592,7 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
   /* 모바일 ABOUT: 사진 자리에서 영상 재생(사용자 요청) — 영상이 실제로 나오면 사진 위로 부드럽게 겹쳐 보임 */
   .about figure{overflow:hidden}
   .about-vid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .about-mask,.about-stage::before,.about-stage::after{display:none}
+  .about-mask{display:none}
   /* 위: 히어로와 이어지게 어두운 색에서 영상으로 번짐 / 아래: 글이 잘 읽히게 어둡게 */
   .about-shade{display:block;opacity:1;z-index:1;background:linear-gradient(180deg,var(--bg) 0%,rgba(22,17,13,0) 20%,rgba(22,17,13,0) 40%,rgba(14,9,6,.78) 72%,rgba(14,9,6,.95) 100%)}
   .about figcaption{right:auto;opacity:1}
@@ -784,13 +787,7 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
       <picture><source media="(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)" srcset="img/hero-led.jpg"><img class="hero-led" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></picture>
     </div>
     <div class="hero-shade"></div>
-    <svg class="hero-mask" aria-hidden="true">
-      <defs><mask id="heroWin" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-        <rect width="100%" height="100%" fill="#fff"/>
-        <g id="heroBars" stroke="#000" stroke-linecap="round" stroke-width="7"><line x1="-19.25" y1="-7" x2="-15.45" y2="11"/><line x1="-9.45" y1="-19" x2="-4.25" y2="19"/><line x1="4.15" y1="-17" x2="7.65" y2="11"/><line x1="17.55" y1="-11" x2="19.25" y2="1"/></g>
-      </mask></defs>
-      <rect id="heroCover" width="100%" height="100%" fill="#16110d" mask="url(#heroWin)" opacity="0"/>
-    </svg>
+    <canvas class="hero-mask" aria-hidden="true"></canvas>
     <p class="hero-tag" aria-hidden="true">YOUR SOUND.<em>YOUR WORLD.</em></p>
     <div class="hero-copy">
       <h1 data-en="&lt;b&gt;Everyday,&lt;/b&gt;&lt;span&gt;New Rhythm&lt;/span&gt;"><b>일상속</b><span>새로운 리듬</span></h1>
@@ -810,9 +807,7 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
     <img src="img/about.jpg" loading="lazy" decoding="async" alt="헤드폰을 쓴 여성">
     <video class="about-vid" muted loop playsinline preload="none" aria-hidden="true"></video>
     <div class="about-shade"></div>
-    <svg class="about-mask" aria-hidden="true"><defs><mask id="aboutWin" maskUnits="userSpaceOnUse" x="-2%" y="-2%" width="104%" height="104%"><rect x="-2%" y="-2%" width="104%" height="104%" fill="#fff"/>
-      <g id="aboutBars" stroke="#000" stroke-linecap="round" stroke-width="8"><line x1="-19.25" y1="-7" x2="-15.45" y2="11"/><line x1="-9.45" y1="-19" x2="-4.25" y2="19"/><line x1="4.15" y1="-17" x2="7.65" y2="11"/><line x1="17.55" y1="-11" x2="19.25" y2="1"/></g></mask></defs>
-      <rect id="aboutCover" x="-2%" y="-2%" width="104%" height="104%" fill="#16110d" mask="url(#aboutWin)"/></svg>
+    <canvas class="about-mask" aria-hidden="true"></canvas>
   </figure>
 </div></section>
 
@@ -1258,6 +1253,7 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
     function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', req, { passive: true });
     window.addEventListener('resize', req);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { e[e.length - 1].target.classList.toggle('off', !e[e.length - 1].isIntersecting); }).observe(document.querySelector('.news'));
     update();
   })();
 
@@ -1391,17 +1387,42 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
     window.scrollTo({ top: 0, behavior: 'smooth' });
     toTop.blur();
   });
+  // 막대 4개만 뚫린 어두운 덮개를 캔버스에 그림(히어로·ABOUT 공용). 값이 그대로면 다시 그리지 않음
+  var WAV_BARS = [[-19.25, -7, -15.45, 11], [-9.45, -19, -4.25, 19], [4.15, -17, 7.65, 11], [17.55, -11, 19.25, 1]];
+  var WAV_FREQ = [1.9, 2.5, 2.15, 1.7], WAV_PHASE = [0, 1.7, 3.4, 5.1];   // 막대별 출렁이는 빠르기(초당)와 엇갈림
+  function wavCover(cv) {
+    var g = cv.getContext('2d'), last = '';
+    return function (w, h, cx, cy, s, sw, alpha, amp, now) {
+      if (alpha <= 0) { if (last !== 'off') { cv.style.visibility = 'hidden'; last = 'off'; } return; }
+      var r = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r);
+      if (!W || !H) return;
+      var key = [W, H, cx.toFixed(1), cy.toFixed(1), s.toFixed(3), sw.toFixed(2), alpha.toFixed(3), amp > 0 ? now : 0].join();
+      if (key === last) return;
+      if (last === 'off' || last === '') cv.style.visibility = '';
+      last = key;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'copy'; g.globalAlpha = alpha; g.fillStyle = '#16110d'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.lineCap = 'round'; g.lineWidth = sw;
+      g.setTransform(r * s, 0, 0, r * s, r * (cx + 2), r * (cy + 2));   // 덮개는 화면보다 사방 2px 큼
+      for (var i = 0; i < 4; i++) {
+        var b = WAV_BARS[i], mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+        var a = 1 + amp * Math.sin(now / 1000 * WAV_FREQ[i] * Math.PI * 2 + WAV_PHASE[i]);
+        g.beginPath(); g.moveTo(mx + (b[0] - mx) * a, my + (b[1] - my) * a); g.lineTo(mx + (b[2] - mx) * a, my + (b[3] - my) * a); g.stroke();
+      }
+    };
+  }
+  // 스크롤 값을 부드럽게 따라가는 비율(화면이 잠깐 느려져도 같은 빠르기)
+  function wavEase(dt) { return 1 - Math.pow(.88, Math.min(dt, 60) / 16.7); }
+
   // 메인 비주얼(PC): 화면 가득 영상 → 스크롤하면 심볼 막대 4개로 쪼개져 이퀄라이저처럼 출렁임 → 로고로 모임
   //  진행도 p: .06~.32 쪼개짐 / .32~.6 막대가 출렁이며 영상 보여줌 / .6~.84 오른쪽으로 모여 로고 / .8~ 브랜드 문구
   (function () {
     var hero = document.getElementById('hero'), stage = hero.querySelector('.hero-stage');
-    var vid = hero.querySelector('.hero-vid'), bars = document.getElementById('heroBars'), cover = document.getElementById('heroCover');
-    var lines = bars.querySelectorAll('line');
-    var base = [].map.call(lines, function (l) { return ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }); });
-    var freq = [1.9, 2.5, 2.15, 1.7], phase = [0, 1.7, 3.4, 5.1];   // 막대별 출렁이는 빠르기(초당)와 엇갈림
+    var vid = hero.querySelector('.hero-vid'), box = hero.querySelector('.hero-box'), draw = wavCover(hero.querySelector('.hero-mask')), next = document.getElementById('about');
     var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var cur = 0, target = 0, raf = 0, seen = true, amp = 0;
+    var cur = 0, target = 0, raf = 0, seen = true, amp = 0, was = 0, W = 0, HH = 0;
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function pinned() { return !mobile.matches && !still.matches && getComputedStyle(stage).position === 'sticky'; }
@@ -1412,35 +1433,27 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
       if (seen && !still.matches) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } else vid.pause();
     }
     function apply(p, now) {
-      var w = stage.clientWidth, h = stage.clientHeight, st = stage.style;
+      var w = W, h = HH, st = stage.style;
       var k1 = ease(clamp((p - .06) / .26)), k2 = ease(clamp((p - .6) / .24));
       var sMid = h * .92 / 45, sEnd = h * .62 / 45;
       var s = k2 > 0 ? sMid + (sEnd - sMid) * k2 : sMid * Math.pow(8, 1 - k1);
       var cx = w * (.5 + .2 * k2), cy = h * .5;
-      bars.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
-      bars.setAttribute('stroke-width', (15 - 7 * k1 - 1 * k2).toFixed(2));
-      cover.setAttribute('opacity', clamp(k1 / .3).toFixed(3));
       // 이퀄라이저: 막대마다 길이가 박자처럼 늘었다 줄었다(쪼개진 뒤에만, 로고가 되면 멈춤)
       amp = .34 * k1 * (1 - k2);
-      var t = now / 1000;
-      for (var i = 0; i < lines.length; i++) {
-        var b = base[i], mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
-        var a = 1 + amp * Math.sin(t * freq[i] * Math.PI * 2 + phase[i]);
-        lines[i].setAttribute('x1', (mx + (b[0] - mx) * a).toFixed(2)); lines[i].setAttribute('y1', (my + (b[1] - my) * a).toFixed(2));
-        lines[i].setAttribute('x2', (mx + (b[2] - mx) * a).toFixed(2)); lines[i].setAttribute('y2', (my + (b[3] - my) * a).toFixed(2));
-      }
+      draw(w, h, cx, cy, s, 15 - 7 * k1 - k2, clamp(k1 / .3), amp, now);
       st.setProperty('--txt', clamp((p - .02) / .16).toFixed(3));
-      st.setProperty('--shift', k2.toFixed(4));
+      box.style.transform = k2 ? 'translate(calc(-50% + ' + (k2 * 20).toFixed(3) + 'vw), -50%)' : '';
       st.setProperty('--tag', clamp((p - .8) / .12).toFixed(3));
     }
     function measure() {
+      W = stage.clientWidth; HH = stage.clientHeight;
       if (!pinned()) { target = cur = 0; apply(0, 0); return; }
-      var run = hero.offsetHeight - stage.offsetHeight;
+      var run = next.offsetTop - hero.offsetTop;   // ABOUT이 이어받는 지점에서 끝(그 뒤로는 멈춘 채 뒤에 남아 있음)
       target = clamp((window.scrollY - hero.offsetTop) / run);
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (!raf) { was = 0; raf = requestAnimationFrame(tick); }
     }
     function tick(now) {
-      cur += (target - cur) * .12;
+      cur += (target - cur) * wavEase(was ? now - was : 16.7); was = now;
       if (Math.abs(target - cur) < .0003) cur = target;
       apply(cur, now);
       // 스크롤이 멈춰도 막대가 출렁이는 동안(그리고 히어로가 보일 때)은 계속 그림
@@ -1457,57 +1470,52 @@ body.tint .meet ~ .news,body.tint .meet ~ .comm,body.tint .meet ~ .outro{backgro
   (function () {
     var sec = document.getElementById('about'); if (!sec) return;
     var stage = sec.querySelector('.about-stage'), v = sec.querySelector('.about-vid');
-    var bars = document.getElementById('aboutBars'), cover = document.getElementById('aboutCover');
-    var lines = bars.querySelectorAll('line');
-    var base = [].map.call(lines, function (l) { return ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }); });
-    var freq = [1.9, 2.5, 2.15, 1.7], phase = [0, 1.7, 3.4, 5.1];
+    var fig = sec.querySelector('figure'), draw = wavCover(sec.querySelector('.about-mask'));
     var mobile = window.matchMedia('(max-width:767px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var cur = 0, target = 0, raf = 0, seen = false, amp = 0;
+    var cur = 0, target = 0, raf = 0, seen = false, amp = 0, was = 0, W = 0, HH = 0;
     function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
     function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function pinned() { return !mobile.matches && !still.matches && getComputedStyle(stage).position === 'sticky'; }
+    function load() { if (!v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'img/about-video.mp4?v=1'; } }
     function video() {   // 보일 때만 재생 (모바일도 재생, 데이터 절약 모드면 사진만)
       var save = navigator.connection && navigator.connection.saveData;
       if (mobile.matches && save) { v.pause(); v.classList.remove('on'); return; }
       if (!seen) { v.pause(); return; }
-      if (!v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'img/about-video.mp4?v=1'; }
+      load();
       if (still.matches) { v.pause(); return; }
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
     }
     v.addEventListener('playing', function () { v.classList.add('on'); });
     v.addEventListener('loadeddata', function () { if (still.matches) v.classList.add('on'); });
     function apply(p, now) {
-      var w = stage.clientWidth, h = stage.clientHeight;
+      var w = W, h = HH;
+      // 이어받기: 막대 모양은 그대로 두고 그 안의 영상만 히어로 → ABOUT으로 서서히 바뀜(뚝 바뀌지 않게)
+      var f = clamp(p / .08);
+      fig.style.opacity = f < 1 ? f.toFixed(3) : '';
+      stage.classList.toggle('fading', f < 1);
       var k = ease(clamp((p - .2) / .36));   // YOUR SOUND 문구가 충분히 머문 뒤 막대가 열림
       var sEnd = h * .62 / 45, sFull = h * .92 / 45 * 8;
       var s = sEnd * Math.pow(sFull / sEnd, k);
       var cx = w * (.7 - .2 * k), cy = h * .5;
-      bars.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
-      bars.setAttribute('stroke-width', (7 + 8 * k).toFixed(2));   // 히어로 마지막 로고와 같은 굵기(7)에서 시작
-      cover.setAttribute('opacity', clamp((1 - k) / .3).toFixed(3));
-      stage.style.setProperty('--cov', clamp((1 - k) / .3).toFixed(3));   // 가장자리 1~2px 비침 막기
-      amp = .3 * clamp(p / .06) * (1 - k);   // 히어로 로고(멈춤)에서 이어받아 출렁이기 시작 → 열릴수록 잦아듦
-      var t = now / 1000;
-      for (var i = 0; i < lines.length; i++) {
-        var b = base[i], mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
-        var a = 1 + amp * Math.sin(t * freq[i] * Math.PI * 2 + phase[i]);
-        lines[i].setAttribute('x1', (mx + (b[0] - mx) * a).toFixed(2)); lines[i].setAttribute('y1', (my + (b[1] - my) * a).toFixed(2));
-        lines[i].setAttribute('x2', (mx + (b[2] - mx) * a).toFixed(2)); lines[i].setAttribute('y2', (my + (b[3] - my) * a).toFixed(2));
-      }
+      amp = .3 * clamp((p - .08) / .07) * (1 - k);   // 히어로 로고(멈춤)에서 이어받은 뒤 출렁이기 시작 → 열릴수록 잦아듦
+      draw(w, h, cx, cy, s, 7 + 8 * k, clamp((1 - k) / .3), amp, now);   // 히어로 마지막 로고와 같은 굵기(7)에서 시작
       stage.style.setProperty('--txt', clamp((p - .56) / .32).toFixed(3));
       stage.style.setProperty('--tag', (1 - clamp((p - .12) / .1)).toFixed(3));   // 히어로의 YOUR SOUND 문구가 한동안 머문 뒤 사라짐('빨리 넘어간다' 피드백)
     }
     function measure() {
+      W = stage.clientWidth; HH = stage.clientHeight;
       if (!pinned()) { stage.classList.add('live'); target = cur = 1; apply(1, 0); amp = 0; return; }
       // ABOUT은 히어로 마지막 화면과 겹쳐 있음: 히어로 고정이 끝나는 순간 같은 자리·크기의 막대로 이어받아 보이기 시작
       var run = sec.offsetHeight - stage.offsetHeight - window.innerHeight;   // 마지막 100vh는 다음 섹션이 덮는 구간
-      stage.classList.toggle('live', window.scrollY >= sec.offsetTop - 1);
+      var live = window.scrollY >= sec.offsetTop - 1;
+      stage.classList.toggle('live', live); document.getElementById('hero').classList.toggle('handed', live);
+      if (window.scrollY > innerHeight * .3) load();   // 영상은 미리 받아 둠(이어받는 순간 받기 시작하면 끊김)
       target = clamp((window.scrollY - sec.offsetTop) / run);
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (!raf) { was = 0; raf = requestAnimationFrame(tick); }
     }
     function tick(now) {
-      cur += (target - cur) * .12;
+      cur += (target - cur) * wavEase(was ? now - was : 16.7); was = now;
       if (Math.abs(target - cur) < .0003) cur = target;
       apply(cur, now);
       raf = (cur !== target || (amp > 0 && seen)) && pinned() ? requestAnimationFrame(tick) : 0;
